@@ -1,158 +1,112 @@
 import Game from './game.ts'
 import { init, preloadMainMenuAssets } from './scenes/mainMenu.ts'
-import type { MainMenu } from './scenes/mainMenu.ts'
 import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
-import type { LevelSelect } from './scenes/levelScene.ts'
 import {
- initMiniGameScene,
- preloadMiniGameAssets,
- type MiniGameScene,
+  initMiniGameScene,
+  preloadMiniGameAssets,
 } from "./scenes/miniGameScene";
 
-
 async function main() {
-	let menu: MainMenu | undefined;
+  let currentScreen: { destroy: () => void } | undefined;
 
-	let levelScreen: LevelSelect | undefined;
+  let transitioning = false;
 
-    let miniGameScreen: MiniGameScene | undefined;
+  async function switchTo(
+    preload: () => Promise<boolean>,
+    create: () => Promise<{ destroy: () => void } | undefined>
+  ): Promise<boolean> {
+    if (transitioning) return false;
+    transitioning = true;
 
-    let transitioning = false;
+    try {
+      // Load all assets before switching.
+      const loaded = await preload();
+      if (!loaded) return false;
+
+      // Initialize the next screen before destroying the old one.
+      const newScreen = await create();
+
+      if (!newScreen) {
+        console.error("Failed to initialize the next screen.");
+        return false;
+      }
+
+      // Switch only after initialization succeeds.
+      const previousScreen = currentScreen;
+      currentScreen = newScreen;
+      previousScreen?.destroy();
+
+      return true;
+    } catch (err) {
+      console.error("Failed to switch screens:", err);
+      return false;
+    } finally {
+      transitioning = false;
+    }
+  }
 
 async function showMainMenu() {
-    if (transitioning) return;
-    transitioning = true;
+    await switchTo(
+      preloadMainMenuAssets,
+      () => init(
+        () => {
+          // Start the actual game.
+          if (transitioning) return;
 
-    try {
-        // Load assets before destroying the level screen.
-        const loaded = await preloadMainMenuAssets();
-        if (!loaded) return;
+          transitioning = true;
 
-        levelScreen?.destroy();
-        levelScreen = undefined;
+          try {
+            const game = new Game();
 
-        miniGameScreen?.destroy();
-        miniGameScreen = undefined;
+            currentScreen?.destroy();
+            currentScreen = undefined;
 
-        const newMenu = await init(
-            () => {
-                // EXISTING: Start Game behavior.
-                if (transitioning) return;
-                transitioning = true;
+            game.start();
+          } catch (err) {
+            console.error("Failed to start game:", err);
+          } finally {
+            transitioning = false;
+          }
+        },
+        () => {
+          // Open the Level Selection screen.
+          void showLevelScreen();
+        },
 
-                try {
-                    const game = new Game();
-
-                    menu?.destroy();
-                    menu = undefined;
-
-                    game.start();
-                } catch (err) {
-                    console.error("Failed to start game:", err);
-                } finally {
-                    transitioning = false;
-                }
-            },
-            () => {
-                // Open the Level Selection screen.
-                void showLevelScreen();
-            },
-
-            () => {
-                void showMiniGameScreen();
-            }
-
-        );
-
-        if (!newMenu) {
-            console.error("Main menu failed to initialize.");
-            return;
+        () => {
+          // Open the Mini Games screen.
+          void showMiniGameScreen();
         }
+      )
+    );
+  }
 
-        menu = newMenu;
-    } catch (err) {
-        console.error("Failed to open main menu:", err);
-    } finally {
-        transitioning = false;
-    }
-}
-
-
-	
-async function showLevelScreen() {
-    if (transitioning) return;
-    transitioning = true;
-
-    try {
-        // Load assets before destroying the main menu.
-        const loaded = await preloadLevelAssets();
-        if (!loaded) return;
-
-        menu?.destroy();
-        menu = undefined;
-
-        const newLevelScreen = await initLevelSelect(() => {
-            // Return to the Main Menu when Back is clicked.
-            void showMainMenu();
-        });
-
-        if (!newLevelScreen) {
-            console.error("Level screen failed to initialize.");
-            return;
-        }
-
-        levelScreen = newLevelScreen;
-    } 
-    catch (err) {
-        console.error("Failed to open level screen:", err);
-    } 
-    finally {
-        transitioning = false;
-    }
-}
+  async function showLevelScreen() {
+    await switchTo(
+      preloadLevelAssets,
+      () => initLevelSelect(() => {
+        // Return to the Main Menu when Back is clicked.
+        void showMainMenu();
+      })
+    );
+  }
 
 async function showMiniGameScreen() {
-   if (transitioning) return;
-   transitioning = true;
-
-
-   try {
-       const loaded = await preloadMiniGameAssets();
-       if (!loaded) return;
-
-
-       menu?.destroy();
-       menu = undefined;
-
-
-       levelScreen?.destroy();
-       levelScreen = undefined;
-
-
-       const newMiniGameScreen = await initMiniGameScene(
-           () => {
-               void showMainMenu();
-           },
-           (gameId) => {
-               console.log(`Mini Game ${gameId} selected`);
-           }
-       );
-
-
-       if (!newMiniGameScreen) {
-           console.error("Mini Games screen failed to initialize.");
-           return;
-       }
-
-
-       miniGameScreen = newMiniGameScreen;
-   } catch (err) {
-       console.error("Failed to open Mini Games screen:", err);
-   } finally {
-       transitioning = false;
-   }
-}
-    await showMainMenu();
+    await switchTo(
+      preloadMiniGameAssets,
+      () => initMiniGameScene(
+        () => {
+          // Return to the Main Menu.
+          void showMainMenu();
+        },
+        (gameId) => {
+          console.log(`Mini Game ${gameId} selected`);
+        }
+      )
+    );
+  }
+  
+  await showMainMenu();
 }
 
 main();

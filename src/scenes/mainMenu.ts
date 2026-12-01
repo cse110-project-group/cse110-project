@@ -58,55 +58,62 @@ export { fitStageToWindow } from "../scenes/sceneUtils";
 export async function init(
   onStart: () => void,
   onLevels: () => void,
-  onMiniGames: () => void
+  onMiniGames: () => void,
 ): Promise<MainMenu | undefined> {
   let bgImg: HTMLImageElement;
   let playImg: HTMLImageElement;
 
-// Load images before creating the stage, so a failed load leaves no blank canvas.
-try {
-  [bgImg, playImg] = await loadMainMenuAssets();
-} 
-catch (err) {
-  console.error(err);
-  return undefined;
-}
+  // Load images before creating the stage, so a failed load leaves no blank canvas.
+  try {
+    [bgImg, playImg] = await loadMainMenuAssets();
+  } catch (err) {
+    console.error(err);
+    return undefined;
+  }
 
   const { stage, layer: menuLayer, destroy } = createScene();
 
-  menuLayer.add(
-    new Konva.Image({ image: bgImg, width: WIDTH, height: HEIGHT })
-  );
-
-  const btnW = 50 * 5;
-  const btnH = 15 * 5;
-  const buttonX = WIDTH / 2 - 190;
-  const startY = 270;
-  const gap = 100;
-
-  const buttons = [
-    { label: "Start Game", onClick: onStart },
-    { label: "Levels", onClick: onLevels },
-    { label: "Mini Games", onClick: onMiniGames },
-    { label: "Options", onClick: () => console.log("Options clicked") },
-  ];
-
-  buttons.forEach(({ label, onClick }, i) => {
+  try {
     menuLayer.add(
-      createButton({
-        image: playImg,
-        label,
-        x: buttonX,
-        y: startY + gap * i,
-        width: btnW,
-        height: btnH,
-        onClick,
-      })
+      new Konva.Image({ image: bgImg, width: WIDTH, height: HEIGHT })
     );
-  });
 
-  return {
-    stage,
-    destroy,
-  };
+    const btnW = 50 * 5;
+    const btnH = 15 * 5;
+    const buttonX = WIDTH / 2 - 190;
+    const startY = 260;
+    const gap = 100;
+
+    const buttons = [
+      { label: "Start Game", onClick: onStart },
+      { label: "Levels", onClick: onLevels },
+      { label: "Options", onClick: () => console.log("Options clicked") },
+      { label: "Mini Games", onClick: onMiniGames },
+    ];
+
+    buttons.forEach(({ label, onClick }, i) => {
+      menuLayer.add(
+        createButton({
+          image: playImg,
+          label,
+          x: buttonX,
+          y: startY + gap * i,
+          width: btnW,
+          height: btnH,
+          onClick,
+        })
+      );
+    });
+
+    stage.add(menuLayer);
+
+    return {
+      stage,
+      destroy,
+    };
+  } catch (err) {
+    destroy();
+    console.error("Failed to build Main Menu:", err);
+    return undefined;
+  }
 }
