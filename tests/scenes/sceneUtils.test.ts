@@ -36,10 +36,9 @@ describe("sceneUtils", () => {
     });
 
     afterEach(() => {
-        [...Konva.stages].forEach((s) => s.destroy());
-        createdScenes.length = 0;
+        createdScenes.splice(0).forEach((scene) => scene.destroy());
 
-        Konva.stages.forEach((stage) => stage.destroy());
+        [...Konva.stages].forEach((stage) => stage.destroy());
         container.remove();
         vi.restoreAllMocks();
     });
