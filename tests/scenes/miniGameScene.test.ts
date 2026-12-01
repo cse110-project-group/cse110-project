@@ -56,9 +56,7 @@ describe("Mini Games Selection Screen", () => {
       onBack,
       onSelectMiniGame
     );
-
-    expect(screen).toBeDefined();
-
+    
     if (!screen) {
       throw new Error("Mini Games screen failed to initialize");
     }
