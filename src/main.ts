@@ -40,11 +40,18 @@ async function showMainMenu() {
                 if (transitioning) return;
                 transitioning = true;
 
-                menu?.destroy();
-                menu = undefined;
+                try {
+                    const game = new Game();
 
-                const game = new Game();
-                game.start();
+                    menu?.destroy();
+                    menu = undefined;
+
+                    game.start();
+                } catch (err) {
+                    console.error("Failed to start game:", err);
+                } finally {
+                    transitioning = false;
+                }
             },
             () => {
                 // Open the Level Selection screen.
