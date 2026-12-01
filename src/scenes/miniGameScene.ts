@@ -18,19 +18,22 @@ export function resetMiniGameAssets(): void {
 
 // Load images used by the Mini Games screen.
 function loadMiniGameAssets() {
- if (!miniGameAssetsPromise) {
+  if (!miniGameAssetsPromise) {
     miniGameAssetsPromise = loadSceneImages([
-    "/assets/background2.png",
-    "/assets/button.png",
-  ]).then((images) => [images[0], images[1]] as [HTMLImageElement, HTMLImageElement])
-    .catch((err) => {
-     miniGameAssetsPromise = undefined;
-     throw err;
-   });
- }
+      "/assets/background2.png",
+      "/assets/button.png",
+    ])
+      .then(
+        (images) =>
+          [images[0], images[1]] as [HTMLImageElement, HTMLImageElement]
+      )
+      .catch((err) => {
+        miniGameAssetsPromise = undefined;
+        throw err;
+      });
+  }
 
-
- return miniGameAssetsPromise;
+  return miniGameAssetsPromise;
 }
 
 // The running Mini Games screen and its cleanup function.
@@ -95,7 +98,6 @@ export async function initMiniGameScene(
 
  const btnW = 250;
  const btnH = 75;
- const gapX = 340;
  const buttonX = WIDTH / 2 - 190;
  const startY = 270;
  const gap = 100;

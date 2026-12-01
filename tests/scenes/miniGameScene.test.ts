@@ -223,6 +223,11 @@ describe("Mini Games Selection Screen", () => {
 
     screen.destroy();
 
+    const index = screens.indexOf(screen);
+    if (index !== -1) {
+      screens.splice(index, 1);
+    }
+
     expect(destroySpy).toHaveBeenCalledTimes(1);
     expect(Konva.stages).not.toContain(stage);
     expect(removeSpy).toHaveBeenCalledWith(
