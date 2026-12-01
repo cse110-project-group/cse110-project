@@ -47,8 +47,7 @@ export async function initLevelSelect(
   // Load images before creating the Stage.
   try {
     [bgImg, buttonImg, Locked_LevelImg] = await loadLevelAssets();
-  } 
-  catch (err) {
+  } catch (err) {
     console.error(err);
     return undefined;
   }
@@ -56,87 +55,92 @@ export async function initLevelSelect(
   // Create the Stage and Layer.
   const { stage, layer: levelLayer, destroy } = createScene();
 
-  // Add the background.
-  levelLayer.add(
-    new Konva.Image({
-      image: bgImg,
-      width: WIDTH,
-      height: HEIGHT,
-    })
-  );
+  try {
+    // Add the background.
+    levelLayer.add(
+      new Konva.Image({
+        image: bgImg,
+        width: WIDTH,
+        height: HEIGHT,
+      })
+    );
 
-  // Add the title.
-  levelLayer.add(
-    new Konva.Text({
-      text: "LEVEL SELECT",
-      x: 0,
-      y: 40,
-      width: WIDTH,
-      align: "center",
-      fontSize: 56,
-      fontStyle: "bold",
-      fill: "orange",
-    })
-  );
+    // Add the title.
+    levelLayer.add(
+      new Konva.Text({
+        text: "LEVEL SELECT",
+        x: 0,
+        y: 40,
+        width: WIDTH,
+        align: "center",
+        fontSize: 56,
+        fontStyle: "bold",
+        fill: "orange",
+      })
+    );
 
-  // Level button dimensions and spacing.
-  const columns = 4;
+    // Level button dimensions and spacing.
+    const columns = 4;
 
-  const btnW = 190;
-  const btnH = 100;
+    const btnW = 190;
+    const btnH = 100;
 
-  const gapX = 260;
-  const gapY = 155;
+    const gapX = 260;
+    const gapY = 155;
 
-  const startX = WIDTH / 2 - ((columns - 1) * gapX) / 2;
-  const startY = 225;
+    const startX = WIDTH / 2 - ((columns - 1) * gapX) / 2;
+    const startY = 225;
 
-  // Create the level buttons in a 4x3 grid.
-  for (let level = 1; level <= TOTAL_LEVELS; level++) {
-    const index = level - 1;
+    // Create the level buttons in a 4x3 grid.
+    for (let level = 1; level <= TOTAL_LEVELS; level++) {
+      const index = level - 1;
 
-    const col = index % columns;
-    const row = Math.floor(index / columns);
+      const col = index % columns;
+      const row = Math.floor(index / columns);
 
-    const x = startX + col * gapX;
-    const y = startY + row * gapY;
+      const x = startX + col * gapX;
+      const y = startY + row * gapY;
 
-    const levelButton = createButton({
-      image: Locked_LevelImg,
-      label: `Level ${level}`,
-      x,
-      y,
-      width: btnW,
-      height: btnH,
-      labelPosition: "above",
-      labelBackground: true,
-      onClick: () => {},
-    });
+      const levelButton = createButton({
+        image: Locked_LevelImg,
+        label: `Level ${level}`,
+        x,
+        y,
+        width: btnW,
+        height: btnH,
+        labelPosition: "above",
+        labelBackground: true,
+        onClick: () => {},
+      });
 
-    levelButton.listening(false);
+      levelButton.listening(false);
 
-    levelLayer.add(levelButton);
-    
+      levelLayer.add(levelButton);
+    }
+
+    // Create a Back button.
+    levelLayer.add(
+      createButton({
+        image: buttonImg,
+        label: "Back",
+        x: WIDTH / 2,
+        y: 650,
+        width: 220,
+        height: 75,
+        onClick: onBack,
+      })
+    );
+
+    // Add the Layer to the Stage.
+    return {
+      stage,
+      destroy,
+    };
+  } catch (err) {
+    destroy();
+    console.error("Failed to build Level Select:", err);
+    return undefined;
   }
-  
-  // Create a Back button.
-  levelLayer.add(
-    createButton({
-      image: buttonImg,
-      label: "Back",
-      x: WIDTH / 2,
-      y: 650,
-      width: 220,
-      height: 75,
-      onClick: onBack,
-    })
-  );
-
-  // Add the Layer to the Stage.
-  return {
-    stage,
-    destroy,
-  };
 }
 
 export async function preloadLevelAssets(): Promise<boolean> {

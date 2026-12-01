@@ -116,16 +116,15 @@ export async function initCompletionScene(
       })
     );
 
-        // Return the Stage and cleanup function.
-      return {
-        stage,
-        destroy,
-      };
-    } 
-  catch (err) {
-      // The Stage was created, so clean it up if building the UI fails.
-      destroy();
-      console.error("Failed to build Completion Screen:", err);
-      return undefined;
-    }
+    // Return the Stage and cleanup function.
+    return {
+      stage,
+      destroy,
+    };
+  } catch (err) {
+    // The Stage was created, so clean it up if building the UI fails.
+    destroy();
+    console.error("Failed to build Completion Screen:", err);
+    return undefined;
   }
+}
