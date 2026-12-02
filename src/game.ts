@@ -190,6 +190,12 @@ export default class Game {
 		this.player.update(deltaTime, this.gameLayer.getChildren(), this.slopeArray);
 		this.actionManager?.update(this.slopeArray);
 
+		if (this.levels.length === 0) {
+			window.location.reload();
+			requestAnimationFrame(this.gameLoop);
+			return;
+		}
+
 		const playerBox = this.player.getSprite().getClientRect({
 			relativeTo: this.gameLayer
 		});
@@ -213,10 +219,6 @@ export default class Game {
 
 	/** Starts the game loop. Call once after constructing the game. */
 	public start() {
-		if (this.levels.length === 0) {
-			window.location.reload();
-			return;
-		}
 		this.lastTime = performance.now();
 		requestAnimationFrame(this.gameLoop);
 	}
