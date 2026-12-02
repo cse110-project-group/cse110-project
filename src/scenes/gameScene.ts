@@ -6,6 +6,10 @@ import type { Level } from '../levels/level.ts';
 import Slope from '../entities/slope/slope.ts';
 import Action from '../entities/action/action.ts';
 import ActionManager from '../systems/actionManager.ts';
+import { loadCachedImage } from '../systems/imageCache.ts';
+import { WIDTH, HEIGHT } from './sceneUtils.ts';
+
+const LEVEL_BG = '/assets/bg_level.png';
 
 export function loadLevel(
 	level: Level,
@@ -17,8 +21,30 @@ export function loadLevel(
 	gameLayer.find('.spikes').forEach((node) => node.destroy());
 	gameLayer.find('.action').forEach((node) => node.destroy());
 
-	const stageWidth = gameLayer.getStage()?.width() ?? 1280;
-	const stageHeight = gameLayer.getStage()?.height() ?? 720;
+	const stageWidth = WIDTH;
+	const stageHeight = HEIGHT;
+
+	if (gameLayer.find('.bg').length === 0) {
+		loadCachedImage(LEVEL_BG)
+			.then((bgImg) => {
+				if (gameLayer.find('.bg').length > 0) return;
+
+				const bgNode = new kv.Image({
+					x: 0,
+					y: 0,
+					width: stageWidth,
+					height: stageHeight,
+					image: bgImg,
+					name: 'bg'
+				});
+				gameLayer.add(bgNode);
+				bgNode.moveToBottom();
+				gameLayer.batchDraw();
+			})
+			.catch((err) => {
+				console.error('Failed to load level background:', err);
+			});
+	}
 
 	const actionSeparation: number = 300;
 	const actionYOffset: number = 50;
@@ -64,20 +90,20 @@ export function loadLevel(
 	}
 
 	for (const row of level.spikes) {
-		const spikes = new SpikesModel(row.upperLeft.x, 
-									   row.upperLeft.y, 
+		const spikes = new SpikesModel(row.upperLeft.x,
+									   row.upperLeft.y,
 									   row.width);
 		gameLayer.add(spikes.getSprite());
 	}
 
 	const actionCount = level.actions.length;
 	for (let a = 0; a < actionCount; ++a){
-		let x = a * actionSeparation - 
+		let x = a * actionSeparation -
 				Math.max(0, actionCount / 2.0 - 0.5) * actionSeparation;
-		let actionObject = new Action(player.controller.getInput(), 
-									  actionManager, 
-									  level.actions[a], 
-									  stageWidth / 2 + x, 
+		let actionObject = new Action(player.controller.getInput(),
+									  actionManager,
+									  level.actions[a],
+									  stageWidth / 2 + x,
 									  stageHeight - actionYOffset);
 		gameLayer.add(actionObject.getSprite());
 	}
