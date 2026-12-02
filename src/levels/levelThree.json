@@ -2,25 +2,25 @@
   "levelId": 3,
   "spawnPoint": { "x": 105, "y": 490 },
   "walls": [
-    { "upperLeft": { "x": 0, "y": 0 }, "width": 1920, "height": 30 },
+    { "upperLeft": { "x": 0, "y": 0 }, "width": 1290, "height": 30 },
     { "upperLeft": { "x": 0, "y": 0 }, "width": 30, "height": 720 },
-    { "upperLeft": { "x": 1440, "y": 0 }, "width": 30, "height": 480 },
+    { "upperLeft": { "x": 1230, "y": 0 }, "width": 30, "height": 480 },
     { "upperLeft": { "x": 570, "y": 150 }, "width": 30, "height": 540 }
   ],
   "platforms": [
     { "upperLeft": { "x": 30, "y": 540 }, "width": 150, "height": 180 },
     { "upperLeft": { "x": 420, "y": 150 }, "width": 180, "height": 30 },
-    { "upperLeft": { "x": 1170, "y": 600 }, "width": 870, "height": 120 }
+    { "upperLeft": { "x": 1050, "y": 600 }, "width": 240, "height": 120 }
   ],
   "slopes": [
     { "startPoint": { "x": 270, "y": 120 }, "xComponent": 60, "yComponent": 150 },
     { "startPoint": { "x": 330, "y": 450 }, "xComponent": 60, "yComponent": 150 },
     { "startPoint": { "x": 120, "y": 240 }, "xComponent": 60, "yComponent": 150 },
-    { "startPoint": { "x": 840, "y": 330 }, "xComponent": 180, "yComponent": 60 }
+    { "startPoint": { "x": 750, "y": 330 }, "xComponent": 180, "yComponent": 60 }
   ],
   "spikes": [
     { "upperLeft": { "x": 180, "y": 660 }, "width": 390, "height": 30 },
-    { "upperLeft": { "x": 600, "y": 660 }, "width": 570, "height": 30 }
+    { "upperLeft": { "x": 600, "y": 660 }, "width": 450, "height": 30 }
   ],
   "actions": ["SIN", "COS"]
 }
