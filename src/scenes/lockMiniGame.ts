@@ -13,15 +13,15 @@ export interface LockMiniGameHandle {
 
 /**
  * Preloads the Combination Lock background image before switching scenes.
+ * Returns true even if the image fails so the scene opens with its solid fallback background.
  */
 export async function preloadLockMiniGameAssets(): Promise<boolean> {
 	try {
 		await loadCachedImage(BG_IMAGE_PATH);
-		return true;
 	} catch (err) {
 		console.error(err);
-		return false;
 	}
+	return true;
 }
 
 /**
@@ -59,6 +59,9 @@ export function initLockMiniGame(
 	let targetCode: number[] = [];
 	let enteredCode: number[] = [];
 	let isTransitioning = false;
+	let isDestroyed = false;
+	let transitionTimer: ReturnType<typeof setTimeout> | undefined;
+	const degreeLabels: Konva.Text[] = [];
 
 	const stage = new Konva.Stage({
 		container: 'container',
@@ -83,18 +86,39 @@ export function initLockMiniGame(
 
 	window.addEventListener('resize', resize);
 
-	// 1. Background image (cropped to 16:9 so it does not stretch horizontally)
-	const bgFallback = new Konva.Rect({
-		x: 0,
-		y: 0,
-		width: WIDTH,
-		height: HEIGHT,
-		fill: '#1a202c',
-	});
-	layer.add(bgFallback);
+	// 1. Background image (with solid + circular dial fallback if image fails to load)
+	const bgFallbackGroup = new Konva.Group();
+	bgFallbackGroup.add(
+		new Konva.Rect({
+			x: 0,
+			y: 0,
+			width: WIDTH,
+			height: HEIGHT,
+			fill: '#1a202c',
+		}),
+		new Konva.Circle({
+			x: 777,
+			y: 425,
+			radius: 228,
+			fill: '#2d3748',
+			stroke: '#718096',
+			strokeWidth: 6,
+		}),
+		new Konva.Circle({
+			x: 777,
+			y: 425,
+			radius: 158,
+			fill: '#1a202c',
+			stroke: '#4a5568',
+			strokeWidth: 3,
+		})
+	);
+	layer.add(bgFallbackGroup);
 
 	loadCachedImage(BG_IMAGE_PATH)
 		.then((bgImg) => {
+			if (isDestroyed) return;
+
 			const targetRatio = WIDTH / HEIGHT; // 16:9
 			const imgRatio = bgImg.width / bgImg.height;
 
@@ -128,7 +152,8 @@ export function initLockMiniGame(
 			});
 			layer.add(bgNode);
 			bgNode.moveToBottom();
-			bgFallback.destroy();
+			bgFallbackGroup.destroy();
+			degreeLabels.forEach((label) => label.fill('#000000'));
 			layer.batchDraw();
 		})
 		.catch((err) => {
@@ -305,7 +330,8 @@ export function initLockMiniGame(
 				statusText.fill('#68d391');
 				layer.batchDraw();
 
-				setTimeout(() => {
+				transitionTimer = setTimeout(() => {
+					if (isDestroyed) return;
 					if (streak >= TARGET_STREAK) {
 						destroy();
 						onComplete();
@@ -322,7 +348,8 @@ export function initLockMiniGame(
 				statusText.fill('#fc8181');
 				layer.batchDraw();
 
-				setTimeout(() => {
+				transitionTimer = setTimeout(() => {
+					if (isDestroyed) return;
 					enteredCode = [];
 					isTransitioning = false;
 					refreshSlots();
@@ -377,24 +404,24 @@ export function initLockMiniGame(
 
 		layer.add(nodeGroup);
 
-		// Degree label inside the inner stone groove
+		// Degree label inside the inner stone groove (white on dark fallback, black when image loads)
 		const deg = (num % 12) * 30;
 		const labelRadius = dialRadius - 52;
 		const lx = dialCenterX + labelRadius * Math.cos(angleRad);
 		const ly = dialCenterY + labelRadius * Math.sin(angleRad);
 
-		layer.add(
-			new Konva.Text({
-				x: lx - 24,
-				y: ly - 8,
-				width: 48,
-				align: 'center',
-				text: `${deg}°`,
-				fontSize: 13,
-				fontStyle: 'bold',
-				fill: '#1a202c',
-			})
-		);
+		const degreeText = new Konva.Text({
+			x: lx - 24,
+			y: ly - 8,
+			width: 48,
+			align: 'center',
+			text: `${deg}°`,
+			fontSize: 13,
+			fontStyle: 'bold',
+			fill: '#ffffff',
+		});
+		degreeLabels.push(degreeText);
+		layer.add(degreeText);
 	}
 
 	// 5. Clear & Exit buttons
@@ -454,6 +481,10 @@ export function initLockMiniGame(
 	}
 
 	function destroy() {
+		isDestroyed = true;
+		if (transitionTimer !== undefined) {
+			clearTimeout(transitionTimer);
+		}
 		window.removeEventListener('resize', resize);
 		document.body.style.cursor = 'default';
 		stage.destroy();
