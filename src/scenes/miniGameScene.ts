@@ -92,7 +92,7 @@ export async function initMiniGameScene(
  // Create the two Mini Game buttons.
  const miniGames = [
    { id: 1, label: "Mini Game 1" },
-   { id: 2, label: "Mini Game 2" },
+   { id: 2, label: "Combination Lock" },
  ];
 
 
@@ -137,7 +137,7 @@ export async function initMiniGameScene(
    stage,
    destroy,
  };
- 
+
 }
 
 // Preload assets before transitioning to this screen.
