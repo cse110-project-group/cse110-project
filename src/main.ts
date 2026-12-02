@@ -1,6 +1,10 @@
 import Game from './game.ts'
 import { init, preloadMainMenuAssets } from './scenes/mainMenu.ts'
 import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
+import {
+  initMiniGameScene,
+  preloadMiniGameAssets,
+} from "./scenes/miniGameScene";
 
 async function main() {
   let currentScreen: { destroy: () => void } | undefined;
@@ -41,7 +45,7 @@ async function main() {
     }
   }
 
-  async function showMainMenu() {
+async function showMainMenu() {
     await switchTo(
       preloadMainMenuAssets,
       () => init(
@@ -67,6 +71,11 @@ async function main() {
         () => {
           // Open the Level Selection screen.
           void showLevelScreen();
+        },
+
+        () => {
+          // Open the Mini Games screen.
+          void showMiniGameScreen();
         }
       )
     );
@@ -82,6 +91,21 @@ async function main() {
     );
   }
 
+async function showMiniGameScreen() {
+    await switchTo(
+      preloadMiniGameAssets,
+      () => initMiniGameScene(
+        () => {
+          // Return to the Main Menu.
+          void showMainMenu();
+        },
+        (gameId) => {
+          console.log(`Mini Game ${gameId} selected`);
+        }
+      )
+    );
+  }
+  
   await showMainMenu();
 }
 
