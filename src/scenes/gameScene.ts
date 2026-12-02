@@ -25,25 +25,37 @@ export function loadLevel(
 	const stageHeight = HEIGHT;
 
 	if (gameLayer.find('.bg').length === 0) {
-		loadCachedImage(LEVEL_BG)
-			.then((bgImg) => {
-				if (gameLayer.find('.bg').length > 0) return;
+	const addBackground = (bg: kv.Shape) => {
+		if (gameLayer.find('.bg').length > 0) return;
+		gameLayer.add(bg);
+		bg.moveToBottom();
+		gameLayer.batchDraw();
+	};
 
-				const bgNode = new kv.Image({
-					x: 0,
-					y: 0,
-					width: stageWidth,
-					height: stageHeight,
-					image: bgImg,
-					name: 'bg'
-				});
-				gameLayer.add(bgNode);
-				bgNode.moveToBottom();
-				gameLayer.batchDraw();
-			})
-			.catch((err) => {
-				console.error('Failed to load level background:', err);
-			});
+	loadCachedImage(LEVEL_BG)
+		.then((bgImg) => {
+			addBackground(new kv.Image({
+				x: 0,
+				y: 0,
+				width: stageWidth,
+				height: stageHeight,
+				image: bgImg,
+				listening: false,
+				name: 'bg'
+			}));
+		})
+		.catch((err) => {
+			console.error('Failed to load level background:', err);
+			addBackground(new kv.Rect({
+				x: 0,
+				y: 0,
+				width: stageWidth,
+				height: stageHeight,
+				fill: '#312d2d',
+				listening: false,
+				name: 'bg'
+			}));
+		});
 	}
 
 	const actionSeparation: number = 300;
