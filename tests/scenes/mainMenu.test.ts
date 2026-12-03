@@ -67,11 +67,11 @@ describe("fitStageToWindow", () => {
 });
 
 describe("init", () => {
-  it("builds a menu layer with four buttons", async () => {
+  it("builds a menu layer with three buttons", async () => {
   const menu = await init(vi.fn(), vi.fn(), vi.fn());
   const [menuLayer] = menu!.stage.getLayers();
 
-  expect(menuLayer.find("Group")).toHaveLength(4);
+  expect(menuLayer.find("Group")).toHaveLength(3);
 
   menu!.destroy();
 });

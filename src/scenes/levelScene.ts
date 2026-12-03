@@ -3,7 +3,7 @@ import { loadCachedImage, resetImageCache } from "../systems/imageCache";
 import { createButton } from "../UI/createButton";
 import { createScene, WIDTH, HEIGHT } from "./sceneUtils";
 
-export const TOTAL_LEVELS = 12;
+export const TOTAL_LEVELS = 6;
 
 let levelAssetsPromise:
   | Promise<[HTMLImageElement, HTMLImageElement, HTMLImageElement]>
@@ -80,7 +80,7 @@ export async function initLevelSelect(
     );
 
     // Level button dimensions and spacing.
-    const columns = 4;
+    const columns = 3;
 
     const btnW = 190;
     const btnH = 100;
@@ -89,7 +89,7 @@ export async function initLevelSelect(
     const gapY = 155;
 
     const startX = WIDTH / 2 - ((columns - 1) * gapX) / 2;
-    const startY = 225;
+    const startY = 300;
 
     // Create the level buttons in a 4x3 grid.
     for (let level = 1; level <= TOTAL_LEVELS; level++) {
