@@ -180,7 +180,7 @@ export default class ActionManager {
                     return;
                 }
 
-                let slope = this.selectedSlopes[0];
+                let slope = this.selectedSlopes[this.selectedSlopes.length - 1];
 
                 let ellipses = slope.model.getSprite().getChildren(function(node){
                     return node.getClassName() === 'Ellipse';
@@ -397,27 +397,27 @@ export default class ActionManager {
                 var endpoint = selectedEndpoints[0];
 
                 // Should be an integer.
-                var length = slope2.getLength();
+                var length = slope1.getLength();
 
                 var first: Pair<Slope, BoundingBox>;
 
                 if(endpoint == 0){
-                    first = {first: slope1,
-                             second: {x: slope1.x, 
-                                      y: slope1.y, 
-                                      width: slope1.width + length * Math.sign(slope1.width), 
-                                      height: slope1.height + length * Math.sign(slope1.height)}};
+                    first = {first: slope2,
+                             second: {x: slope2.x, 
+                                      y: slope2.y, 
+                                      width: slope2.width + length * Math.sign(slope2.width), 
+                                      height: slope2.height + length * Math.sign(slope2.height)}};
                 }
                 else{
-                    first = {first: slope1,
-                             second: {x: slope1.x - length * Math.sign(slope1.width),
-                                      y: slope1.y - length * Math.sign(slope1.height),
-                                      width: slope1.width + length * Math.sign(slope1.width), 
-                                      height: slope1.height + length * Math.sign(slope1.height)}};
+                    first = {first: slope2,
+                             second: {x: slope2.x - length * Math.sign(slope2.width),
+                                      y: slope2.y - length * Math.sign(slope2.height),
+                                      width: slope2.width + length * Math.sign(slope2.width), 
+                                      height: slope2.height + length * Math.sign(slope2.height)}};
                 }
-                var second = {first: slope2,
-                              second: {x: slope2.x, 
-                                       y: slope2.y, 
+                var second = {first: slope1,
+                              second: {x: slope1.x, 
+                                       y: slope1.y, 
                                        width: 0, 
                                        height: 0}};
                 this.updateList.push({first: first, second: second});
@@ -429,33 +429,33 @@ export default class ActionManager {
                 var endpoint = selectedEndpoints[0];
 
                 // Should be an integer.
-                var mult = slope2.getLength() / Game.GRID_UNIT;
+                var mult = slope1.getLength() / Game.GRID_UNIT;
 
                 var first: Pair<Slope, BoundingBox>;
 
                 if(endpoint == 0){
-                    first = {first: slope1,
-                             second: {x: slope1.x, 
-                                      y: slope1.y, 
-                                      width: slope1.width * mult, 
-                                      height: slope1.height * mult}};
+                    first = {first: slope2,
+                             second: {x: slope2.x, 
+                                      y: slope2.y, 
+                                      width: slope2.width * mult, 
+                                      height: slope2.height * mult}};
                 }
                 else{
-                    first = {first: slope1,
-                             second: {x: slope1.x + slope1.width - slope1.width * mult, 
-                                      y: slope1.y + slope1.height - slope1.height * mult,
-                                      width: slope1.width * mult, 
-                                      height: slope1.height * mult}};
+                    first = {first: slope2,
+                             second: {x: slope2.x + slope2.width - slope2.width * mult, 
+                                      y: slope2.y + slope2.height - slope2.height * mult,
+                                      width: slope2.width * mult, 
+                                      height: slope2.height * mult}};
                 }
-                var second = {first: slope2,
-                              second: {x: slope2.x, 
-                                       y: slope2.y, 
+                var second = {first: slope1,
+                              second: {x: slope1.x, 
+                                       y: slope1.y, 
                                        width: 0, 
                                        height: 0}};
                 this.updateList.push({first: first, second: second});
                 console.log(first, second);
                 break;
-            case ActionType.TEST:
+            case ActionType.NONE:
                 break;
             default:
                 throw new Error("Action does not match any valid type (maybe forgot to add?)");
@@ -482,7 +482,7 @@ export default class ActionManager {
             case ActionType.MULT:
                 return [2, 1];
                 break;
-            case ActionType.TEST:
+            case ActionType.NONE:
                 return [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
                 break;
             default:
@@ -508,7 +508,7 @@ export default class ActionManager {
             case ActionType.MULT:
                 return [false, true];
                 break;
-            case ActionType.TEST:
+            case ActionType.NONE:
                 return [true, true];
                 break;
             default:
@@ -517,7 +517,7 @@ export default class ActionManager {
     }
 
     /** Helper to clear all variables related to current selection. */
-    private clearCurrentSelections(){
+    public clearCurrentSelections(){
         if(this.prevSlope != undefined){
             this.prevSlope.model.unglow();
             if(this.prevEndpoint != undefined){
@@ -532,6 +532,7 @@ export default class ActionManager {
         this.currSelection = SelectionMode.SLOPES;
         if(this.selectedEndpoints.length != 0) this.clearEndpoints();
         if(this.selectedSlopes.length != 0) this.clearSlopes();
+        this.currentAction = undefined;
     }
 
     /** Helper to check if a <= n <= b. */
@@ -542,5 +543,10 @@ export default class ActionManager {
     public exitAction(){
         this.clearCurrentSelections();
         this.currentAction = undefined;
+    }
+
+    public getCurrentAction(): ActionType{
+        if(this.currentAction != undefined) return this.currentAction;
+        else return ActionType.NONE;
     }
 }

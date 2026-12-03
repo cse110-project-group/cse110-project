@@ -9,7 +9,7 @@ export enum ActionType {
     SIN = "SIN",
     ADD = "ADD",
     MULT = "MULT",
-    TEST = "TEST"
+    NONE = "NONE"
 }
 
 /**

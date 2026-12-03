@@ -44,6 +44,8 @@ export default class Game {
 	private slopeArray: Slope[] = [];
 	private originalSlopes: Slope[] = [];
 
+	private actionText: kv.Text;
+
 	private justCancelled: boolean = false;
 
 	/** Builds the stage and layer and places the player at the center. */
@@ -65,6 +67,8 @@ export default class Game {
 		const gridWidth = snap(this.stage.width());
 		const centerX = snap(this.stage.width() / 2);
 		const floorTop = snap(this.stage.height() - 90);
+
+		
 
 		const floor = new kv.Rect({
 			x: 0,
@@ -176,6 +180,16 @@ export default class Game {
 			this.actionManager = new ActionManager(this.input, this.player);
 		}
 
+		this.actionText = new kv.Text({
+			x: 15,
+			y: 15,
+			text: this.actionManager.getCurrentAction(),
+			fontSize: 50,
+			fontFamily: 'Arial',
+			fill: 'green'
+		});
+		this.gameLayer.add(this.actionText);
+
 		this.gameLayer.draw();
 	}
 
@@ -197,7 +211,9 @@ export default class Game {
 		if(this.isRestart() && !this.player.justRespawned()){
 			this.player.respawn();
 			this.player.setRespawned(true);
+			this.actionManager.clearCurrentSelections();
 			this.resetSlopeArray();
+			console.log(this.slopeArray);
 		}
 
 		if(!this.isRestart()) this.player.setRespawned(false);
@@ -240,6 +256,8 @@ export default class Game {
 			}
 		}
 
+		this.actionText.setAttr("text", this.actionManager.getCurrentAction());
+
 		requestAnimationFrame(this.gameLoop);
 	}
 
@@ -251,8 +269,9 @@ export default class Game {
 		requestAnimationFrame(this.gameLoop);
 	}
 
+	/** Helper to revert all slopes in current level. */
 	private resetSlopeArray(){
-		for(let s = 0; s < this.slopeArray.length; ++s) this.slopeArray[s].revert();
+		this.slopeArray.map(s => {s.revert();});
 	}
 
 	/** Checks whether the restart button is pressed in Input. */
@@ -260,6 +279,7 @@ export default class Game {
 		return this.input.isKeyDown('KeyR');
 	}
 
+	/** Checks whether the cancel button is pressed in Input */
 	private isCancel(): boolean{
 		return this.input.isKeyDown('Escape');
 	}

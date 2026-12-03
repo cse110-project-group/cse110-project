@@ -103,10 +103,14 @@ export default class Slope {
             this.height = height === undefined ? this.height : height;
         }
 
-        if(this.width == 0 || this.height == 0) this.stabilize();
+        if(this.width == 0 || this.height == 0){
+            this.stabilize();
+            console.log("stabilized");
+        }
         else{
             this.stabilized = false;
             this.model.slopeStrokeColor = "#ff7575";
+            this.AABB = {x: -1, y: -1, width: -1, height: -1};
         }
 
         this.model.updateSprite(this.x, this.y, this.width, this.height);
