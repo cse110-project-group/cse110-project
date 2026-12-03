@@ -25,37 +25,54 @@ export function loadLevel(
 	const stageHeight = HEIGHT;
 
 	if (gameLayer.find('.bg').length === 0) {
-	const addBackground = (bg: kv.Shape) => {
-		if (gameLayer.find('.bg').length > 0) return;
-		gameLayer.add(bg);
-		bg.moveToBottom();
-		gameLayer.batchDraw();
-	};
+		const addBackground = (bg: kv.Shape) => {
+			if (gameLayer.find('.bg').length > 0) return;
+			gameLayer.add(bg);
+			bg.moveToBottom();
+			gameLayer.batchDraw();
 
-	loadCachedImage(LEVEL_BG)
-		.then((bgImg) => {
-			addBackground(new kv.Image({
-				x: 0,
-				y: 0,
-				width: stageWidth,
-				height: stageHeight,
-				image: bgImg,
-				listening: false,
-				name: 'bg'
-			}));
-		})
-		.catch((err) => {
-			console.error('Failed to load level background:', err);
-			addBackground(new kv.Rect({
-				x: 0,
-				y: 0,
-				width: stageWidth,
-				height: stageHeight,
-				fill: '#312d2d',
-				listening: false,
-				name: 'bg'
-			}));
-		});
+			const resizeBg = () => {
+				if (!bg.getStage()) {
+					window.removeEventListener('resize', resizeBg);
+					return;
+				}
+				const scaleX = gameLayer.scaleX() || 1;
+				const scaleY = gameLayer.scaleY() || 1;
+				bg.x(-gameLayer.x() / scaleX);
+				bg.y(-gameLayer.y() / scaleY);
+				bg.width(window.innerWidth / scaleX);
+				bg.height(window.innerHeight / scaleY);
+				gameLayer.batchDraw();
+			};
+
+			resizeBg();
+			window.addEventListener('resize', resizeBg);
+		};
+
+		loadCachedImage(LEVEL_BG)
+			.then((bgImg) => {
+				addBackground(new kv.Image({
+					x: 0,
+					y: 0,
+					width: window.innerWidth,
+					height: window.innerHeight,
+					image: bgImg,
+					listening: false,
+					name: 'bg'
+				}));
+			})
+			.catch((err) => {
+				console.error('Failed to load level background:', err);
+				addBackground(new kv.Rect({
+					x: 0,
+					y: 0,
+					width: window.innerWidth,
+					height: window.innerHeight,
+					fill: '#312d2d',
+					listening: false,
+					name: 'bg'
+				}));
+			});
 	}
 
 	const actionSeparation: number = 300;
