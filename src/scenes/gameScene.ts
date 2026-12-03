@@ -7,7 +7,6 @@ import Slope from '../entities/slope/slope.ts';
 import Action from '../entities/action/action.ts';
 import ActionManager from '../systems/actionManager.ts';
 import { loadCachedImage } from '../systems/imageCache.ts';
-import { WIDTH, HEIGHT } from './sceneUtils.ts';
 
 const LEVEL_BG = '/assets/bg_level.png';
 
@@ -21,8 +20,8 @@ export function loadLevel(
 	gameLayer.find('.spikes').forEach((node) => node.destroy());
 	gameLayer.find('.action').forEach((node) => node.destroy());
 
-	const stageWidth = WIDTH;
-	const stageHeight = HEIGHT;
+	const stageWidth = gameLayer.getStage()?.width() ?? 1280;
+	const stageHeight = gameLayer.getStage()?.height() ?? 720;
 
 	if (gameLayer.find('.bg').length === 0) {
 		const addBackground = (bg: kv.Shape) => {
