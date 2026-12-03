@@ -58,7 +58,7 @@ export default class Game {
 
 		// below are the test platforms so u can test movement, delete when we have levels
 		// START TEST PLATFORMS
-		/*
+		
 		const unit = Game.GRID_UNIT; // 30
 		const snap = (val: number) => Math.floor(val / unit) * unit;
 
@@ -131,7 +131,7 @@ export default class Game {
 			spikes: [],
 			actions: []
 		};
-		*/
+		
 		// END TEST PLATFORMS
 
 		const parser = new LevelParser();
@@ -168,8 +168,12 @@ export default class Game {
 
 		if (this.levels.length > 0) {
 			[this.slopeArray, this.actionManager] =
-					loadLevel(this.levels[this.currentLevelIndex],
-							  this.gameLayer, this.player);
+				loadLevel(this.levels[this.currentLevelIndex],
+					this.gameLayer, this.player);
+		}
+		else{
+			this.slopeArray = [];
+			this.actionManager = new ActionManager(this.input, this.player);
 		}
 
 		this.gameLayer.draw();
