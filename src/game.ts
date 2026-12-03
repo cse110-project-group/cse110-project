@@ -34,7 +34,7 @@ export default class Game {
 	private stage: kv.Stage;
 	private gameLayer: kv.Layer;
 	private player: Player;
-	private actionManager?: ActionManager;
+	private actionManager: ActionManager;
 	private levels: Level[];
 	private currentLevelIndex = 0;
 	/** Timestamp of the previous frame, in milliseconds. */
@@ -212,7 +212,7 @@ export default class Game {
 		/** Remember to populate slopeArray with array containing level slopes */
 
 		this.player.update(deltaTime, this.gameLayer.getChildren(), this.slopeArray);
-		this.actionManager?.update(this.slopeArray);
+		this.actionManager.update(this.slopeArray);
 
 		if (this.levels.length === 0) {
 			// window.location.reload();
