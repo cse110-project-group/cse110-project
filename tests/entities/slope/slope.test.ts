@@ -11,7 +11,7 @@ import { LineConfig } from 'konva/lib/shapes/Line';
 
 describe('Slope', () => {
     it("gets instantiated and shows sprite correctly", () => {
-        const slope = new Slope(100, 100, 600, 300);
+        const slope = new Slope(120, 120, 600, 300);
         expect(slope.getSprite().x()).toBe(0);
         expect(slope.getSprite().y()).toBe(0);
         let endpoints = slope.getSprite().getChildren(function(node){
@@ -22,14 +22,14 @@ describe('Slope', () => {
         let line = slope.getSprite().getChildren(function(node){
             return node.getClassName() === 'Line';
         });
-        expect(line[0].getAttrs()["points"]).toStrictEqual([100, 100, 700, 400]);
+        expect(line[0].getAttrs()["points"]).toStrictEqual([120, 120, 720, 420]);
         expect(slope.AABB).toStrictEqual({x: -1, y: -1, width: -1, height: -1});
     });
 });
 
 describe('SlopeModel', () => {
     it("returns the same sprite every time", () => {
-        const slopeModel = new SlopeModel(0, 0, 100, 100);
+        const slopeModel = new SlopeModel(0, 0, 120, 120);
         expect(slopeModel.getSprite()).toBe(slopeModel.getSprite());
     });
 });
