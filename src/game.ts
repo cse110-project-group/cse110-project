@@ -40,6 +40,7 @@ export default class Game {
 	private currentLevelIndex = 0;
 	/** Timestamp of the previous frame, in milliseconds. */
 	private lastTime = 0;
+	private hasLoggedEmptyLevels = false;
 
 	slopeArray: Slope[] = [];
 
@@ -191,7 +192,11 @@ export default class Game {
 		this.actionManager?.update(this.slopeArray);
 
 		if (this.levels.length === 0) {
-			window.location.reload();
+			// window.location.reload();
+			if (!this.hasLoggedEmptyLevels) {
+				console.error('No valid levels available.');
+				this.hasLoggedEmptyLevels = true;
+			}
 			requestAnimationFrame(this.gameLoop);
 			return;
 		}
