@@ -197,7 +197,7 @@ export default class Game {
 		if(this.isRestart() && !this.player.justRespawned()){
 			this.player.respawn();
 			this.player.setRespawned(true);
-			this.slopeArray = this.cloneSlopeArray(this.originalSlopes);
+			this.resetSlopeArray();
 		}
 
 		if(!this.isRestart()) this.player.setRespawned(false);
@@ -234,7 +234,6 @@ export default class Game {
 				[this.slopeArray, this.actionManager] =
 						loadLevel(this.levels[this.currentLevelIndex],
 								  this.gameLayer, this.player);
-				this.originalSlopes = this.cloneSlopeArray(this.slopeArray);
 			} else {
 				window.location.reload();
 				return;
@@ -252,10 +251,8 @@ export default class Game {
 		requestAnimationFrame(this.gameLoop);
 	}
 
-	private cloneSlopeArray(array: Slope[]): Slope[]{
-		let clone: Slope[] = [];
-		for (let i = 0; i < array.length; ++i) clone.push(array[i].clone());
-		return clone;
+	private resetSlopeArray(){
+		for(let s = 0; s < this.slopeArray.length; ++s) this.slopeArray[s].revert();
 	}
 
 	/** Checks whether the restart button is pressed in Input. */

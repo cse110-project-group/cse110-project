@@ -104,7 +104,10 @@ export default class Slope {
         }
 
         if(this.width == 0 || this.height == 0) this.stabilize();
-        
+        else{
+            this.stabilized = false;
+            this.model.slopeStrokeColor = "#ff7575";
+        }
 
         this.model.updateSprite(this.x, this.y, this.width, this.height);
         
@@ -120,11 +123,11 @@ export default class Slope {
         this.model.slopeStrokeColor = "#A0A0A0";
     }
 
-    public clone(): Slope{
-        return new Slope(this.originalParams[0], 
-                         this.originalParams[1],
-                         this.originalParams[2],
-                         this.originalParams[3]);
+    public revert(){
+        this.updateParams(this.originalParams[0],
+                          this.originalParams[1],
+                          this.originalParams[2],
+                          this.originalParams[3]);
     }
 
     /** Getter for the endpoint specified during initialization.*/
