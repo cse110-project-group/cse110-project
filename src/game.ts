@@ -7,6 +7,7 @@ import ActionManager from './systems/actionManager.ts';
 import Slope from './entities/slope/slope.ts';
 import { checkLevelClear } from './systems/collision.ts';
 import type { Level } from './levels/level.ts';
+import { LevelParser } from './levels/levelParser.ts';
 import { loadLevel } from './scenes/gameScene.ts';
 
 /**
@@ -34,11 +35,12 @@ export default class Game {
 	private stage: kv.Stage;
 	private gameLayer: kv.Layer;
 	private player: Player;
-	private actionManager: ActionManager;
+	private actionManager?: ActionManager;
 	private levels: Level[];
 	private currentLevelIndex = 0;
 	/** Timestamp of the previous frame, in milliseconds. */
 	private lastTime = 0;
+	private hasLoggedEmptyLevels = false;
 
 	slopeArray: Slope[] = [];
 
@@ -52,6 +54,9 @@ export default class Game {
 		this.gameLayer = new kv.Layer();
 		this.stage.add(this.gameLayer);
 
+		// below are the test platforms so u can test movement, delete when we have levels
+		// START TEST PLATFORMS
+		/*
 		const unit = Game.GRID_UNIT; // 30
 		const snap = (val: number) => Math.floor(val / unit) * unit;
 
@@ -59,8 +64,6 @@ export default class Game {
 		const centerX = snap(this.stage.width() / 2);
 		const floorTop = snap(this.stage.height() - 90);
 
-		// below are the test platforms so u can test movement, delete when we have levels
-		// START TEST PLATFORMS
 		const floor = new kv.Rect({
 			x: 0,
 			y: this.stage.height() - 100,
@@ -126,7 +129,18 @@ export default class Game {
 			spikes: [],
 			actions: []
 		};
+		*/
 		// END TEST PLATFORMS
+
+		const parser = new LevelParser();
+		const rawLevelModules = import.meta.glob('./levels/*.json', {
+			eager: true,
+			import: 'default',
+		});
+
+		this.levels = Object.entries(rawLevelModules)
+			.map(([path, rawData]) => parser.validate(rawData, path))
+			.sort((a, b) => a.levelId - b.levelId);
 
 		this.input = new Input(this.stage.container());
 		this.player = new Player(
@@ -145,13 +159,14 @@ export default class Game {
 		// this.gameLayer.add(slope1.getSprite());
 		// this.gameLayer.add(slope2.getSprite());
 		// SLOPES AND ACTIONS TEST END
-		
+
 		this.gameLayer.add(this.player.getSprite());
 
-		this.levels = [tempLevel1, tempLevel2];
-		[this.slopeArray, this.actionManager] = 
-				loadLevel(this.levels[this.currentLevelIndex], 
-						  this.gameLayer, this.player);
+		if (this.levels.length > 0) {
+			[this.slopeArray, this.actionManager] =
+					loadLevel(this.levels[this.currentLevelIndex],
+							  this.gameLayer, this.player);
+		}
 
 		this.gameLayer.draw();
 	}
@@ -174,7 +189,17 @@ export default class Game {
 		/** Remember to populate slopeArray with array containing level slopes */
 
 		this.player.update(deltaTime, this.gameLayer.getChildren(), this.slopeArray);
-		this.actionManager.update(this.slopeArray);
+		this.actionManager?.update(this.slopeArray);
+
+		if (this.levels.length === 0) {
+			// window.location.reload();
+			if (!this.hasLoggedEmptyLevels) {
+				console.error('No valid levels available.');
+				this.hasLoggedEmptyLevels = true;
+			}
+			requestAnimationFrame(this.gameLoop);
+			return;
+		}
 
 		const playerBox = this.player.getSprite().getClientRect({
 			relativeTo: this.gameLayer
@@ -183,8 +208,8 @@ export default class Game {
 		if (checkLevelClear(playerBox, this.stage.width())) {
 			if (this.currentLevelIndex + 1 < this.levels.length) {
 				this.currentLevelIndex += 1;
-				[this.slopeArray, this.actionManager] = 
-						loadLevel(this.levels[this.currentLevelIndex], 
+				[this.slopeArray, this.actionManager] =
+						loadLevel(this.levels[this.currentLevelIndex],
 								  this.gameLayer, this.player);
 			} else {
 				window.location.reload();
