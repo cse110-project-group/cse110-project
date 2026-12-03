@@ -87,7 +87,6 @@ export async function init(
     const buttons = [
       { label: "Start Game", onClick: onStart },
       { label: "Levels", onClick: onLevels },
-      { label: "Options", onClick: () => console.log("Options clicked") },
       { label: "Mini Games", onClick: onMiniGames },
     ];
 
