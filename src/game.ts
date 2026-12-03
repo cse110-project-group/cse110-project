@@ -1,7 +1,6 @@
 import Input from './systems/input.ts';
 import kv from 'konva';
 import Player from './entities/player/player.ts';
-import Action from './entities/action/action.ts';
 import { ActionType } from './entities/action/action.ts';
 import ActionManager from './systems/actionManager.ts';
 import Slope from './entities/slope/slope.ts';
@@ -40,7 +39,10 @@ export default class Game {
 	/** Timestamp of the previous frame, in milliseconds. */
 	private lastTime = 0;
 
-	slopeArray: Slope[] = [];
+	private slopeArray: Slope[] = [];
+	private originalSlopes: Slope[] = [];
+
+	private justCancelled: boolean = false;
 
 	/** Builds the stage and layer and places the player at the center. */
 	constructor() {
@@ -104,7 +106,7 @@ export default class Game {
 					{startPoint: {x: 120, y: 540}, xComponent: 300, yComponent: 0}
 			],
 			spikes: [],
-			actions: [ActionType.COS, ActionType.SIN]
+			actions: [ActionType.COS, ActionType.SIN, ActionType.ADD]
 		};
 
 		const tempLevel2: Level = {
@@ -152,6 +154,9 @@ export default class Game {
 		[this.slopeArray, this.actionManager] = 
 				loadLevel(this.levels[this.currentLevelIndex], 
 						  this.gameLayer, this.player);
+		this.originalSlopes = this.cloneSlopeArray(this.slopeArray);
+
+		//console.log(this.slopeArray);
 
 		this.gameLayer.draw();
 	}
@@ -171,6 +176,21 @@ export default class Game {
 		);
 		this.lastTime = time;
 
+		if(this.isRestart() && !this.player.justRespawned()){
+			this.player.respawn();
+			this.player.setRespawned(true);
+			this.slopeArray = this.cloneSlopeArray(this.originalSlopes);
+		}
+
+		if(!this.isRestart()) this.player.setRespawned(false);
+
+		if (this.isCancel() && !this.justCancelled){
+			this.actionManager.exitAction();
+			this.justCancelled = true;
+		}
+
+		if(!this.isCancel()) this.justCancelled = false;
+
 		/** Remember to populate slopeArray with array containing level slopes */
 
 		this.player.update(deltaTime, this.gameLayer.getChildren(), this.slopeArray);
@@ -186,6 +206,7 @@ export default class Game {
 				[this.slopeArray, this.actionManager] = 
 						loadLevel(this.levels[this.currentLevelIndex], 
 								  this.gameLayer, this.player);
+				this.originalSlopes = this.cloneSlopeArray(this.slopeArray);
 			} else {
 				window.location.reload();
 				return;
@@ -201,5 +222,20 @@ export default class Game {
 	public start() {
 		this.lastTime = performance.now();
 		requestAnimationFrame(this.gameLoop);
+	}
+
+	private cloneSlopeArray(array: Slope[]): Slope[]{
+		let clone: Slope[] = [];
+		for (let i = 0; i < array.length; ++i) clone.push(array[i].clone());
+		return clone;
+	}
+
+	/** Checks whether the restart button is pressed in Input. */
+	private isRestart(): boolean{
+		return this.input.isKeyDown('KeyR');
+	}
+
+	private isCancel(): boolean{
+		return this.input.isKeyDown('Escape');
 	}
 }

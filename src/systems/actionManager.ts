@@ -7,6 +7,7 @@ import { dot, normalize, vecNorm, vecDiff, vecSum, vecScale } from "./linearAlge
 import { BoundingBox, checkAABBCollision } from "./collision";
 import kv from "konva";
 import SlopeModel from "../entities/slope/slopeModel";
+import Game from "../game";
 
 // Mode of the current selection. Can be thought of as states.
 enum SelectionMode{
@@ -34,7 +35,10 @@ export default class ActionManager {
     private prevSlope: Slope | undefined = undefined;
     private prevEndpoint: number | undefined = undefined;
 
+    /** List that stores the slopes to be stabilized. */
     private stabilizeList: Pair<Slope, BoundingBox>[] = [];
+    /** List that stores pairs to have their parameters updated. */
+    private updateList: Pair<Pair<Slope, BoundingBox>, Pair<Slope, BoundingBox>>[] = [];
 
     private currSelection: SelectionMode = SelectionMode.SLOPES;
 
@@ -67,9 +71,9 @@ export default class ActionManager {
      * @param slopes - An array that contains all slopes in the game.
      */
     public update(slopes: Slope[]){
-        // Check if each slope in list can stabilize.
+
         for(let i = this.stabilizeList.length - 1; i >= 0; --i){
-            let stabilize = this.stabilizeList[i]
+            let stabilize = this.stabilizeList[i];
             if(checkAABBCollision(this.player.model.getBoundingBox(), 
                 createAABB(stabilize.second.x, stabilize.second.y,
                     stabilize.second.width, stabilize.second.height))){
@@ -79,6 +83,27 @@ export default class ActionManager {
             stabilize.first.updateParams(undefined, undefined, 
                                         undefined, undefined, stabilize.second);
             this.stabilizeList.splice(i, 1);
+        }
+
+        // Check if each slope in list can update parameters.
+        for(let i = this.updateList.length - 1; i >= 0; --i){
+            let update = this.updateList[i];
+            let updateFirst = update.first;
+            let updateSecond = update.second;
+            if(checkAABBCollision(this.player.model.getBoundingBox(), 
+                createAABB(updateFirst.second.x, updateFirst.second.y,
+                    updateFirst.second.width, updateFirst.second.height))
+                || checkAABBCollision(this.player.model.getBoundingBox(), 
+                createAABB(updateSecond.second.x, updateSecond.second.y,
+                    updateSecond.second.width, updateSecond.second.height))){
+                this.updateList.splice(i, 1);
+                continue;
+            }
+            updateFirst.first.updateParams(undefined, undefined, 
+                                        undefined, undefined, updateFirst.second);
+            updateSecond.first.updateParams(undefined, undefined, 
+                                        undefined, undefined, updateSecond.second);
+            this.updateList.splice(i, 1);
         }
 
         // If not in action, return.
@@ -142,7 +167,7 @@ export default class ActionManager {
                 if(this.selectedSlopes.length == this.currParams[0]){
                     /** If the selection has more than one slopes, then such an
                      * operation will not rely on endpoints (for now) */
-                    if(this.currParams[0] != 1) 
+                    if(this.currParams[0] < 1) 
                         this.currSelection = SelectionMode.OPERATE;
                     else this.currSelection = SelectionMode.ENDPOINTS;
                 }
@@ -166,6 +191,7 @@ export default class ActionManager {
 
                 let minDist, minPoint;
                 [minDist, minPoint] = this.getClosestEndpoint(position, endpointCoords);
+                console.log(minDist, minPoint);
 
                 let indicators = slope.model.getSprite().getChildren(function(node){
                     return node.getClassName() === 'Group';
@@ -181,8 +207,10 @@ export default class ActionManager {
                         return node.getClassName() === 'Group';
                     }); 
 
-                    if(this.currentAction == ActionType.COS) hints[0].setAttrs({"opacity": 1.0});
-                    else if(this.currentAction == ActionType.SIN) hints[1].setAttrs({"opacity": 1.0});
+                    if(this.currentAction == ActionType.COS) 
+                        hints[0].setAttrs({"opacity": 1.0});
+                    else if(this.currentAction == ActionType.SIN) 
+                        hints[1].setAttrs({"opacity": 1.0});
 
                     let otherIdx = (minPoint + 1) % 2;
                     if(!this.selectedEndpoints.includes(otherIdx)){
@@ -199,8 +227,10 @@ export default class ActionManager {
                                 return node.getClassName() === 'Group';
                             }); 
 
-                            if(this.currentAction == ActionType.COS) hints[0].setAttrs({"opacity": 1.0});
-                            else if(this.currentAction == ActionType.SIN) hints[1].setAttrs({"opacity": 1.0});
+                            if(this.currentAction == ActionType.COS) 
+                                hints[0].setAttrs({"opacity": 1.0});
+                            else if(this.currentAction == ActionType.SIN) 
+                                hints[1].setAttrs({"opacity": 1.0});
 
                         }
                         else{
@@ -260,7 +290,8 @@ export default class ActionManager {
         subgroups.forEach(group => {
             this.setOpacityRecursive(group, opacity);
         });
-        if(group.getAttr("opacity") != opacity) group.setAttrs({"opacity": opacity});
+        if(group.getAttr("opacity") != opacity) 
+            group.setAttrs({"opacity": opacity});
     } 
 
     /**
@@ -277,14 +308,21 @@ export default class ActionManager {
         let minIndex = -1;
         if(this.currentAction == undefined) return [minDist, minIndex];
         for(let i = 0; i < slopes.length; ++i){
+            if(slopes[i].zero) continue;
             // If the current action does not act on stabilized slopes, continue.
-            if(this.excludeStabilized(this.currentAction) && slopes[i].stabilized) continue;
-            if(!(this.inRange(position[0] - slopes[i].x, 
+            if(!this.getSlopeTypes(this.currentAction)[0]
+                && !slopes[i].stabilized) continue;
+            if(!this.getSlopeTypes(this.currentAction)[0]
+                && !slopes[i].stabilized) continue;
+            if(this.getSlopeTypes(this.currentAction)[0] && !slopes[i].stabilized){
+                if(!(this.inRange(position[0] - slopes[i].x, 
                               Math.min(0, slopes[i].width), 
                               Math.max(0, slopes[i].width))
                 && this.inRange(position[1] - slopes[i].y, 
                                 Math.min(0, slopes[i].height), 
                                 Math.max(0, slopes[i].height)))) continue;
+            }
+
             let dir = slopes[i].getDirection();
             let endpoint = slopes[i].getAnchorEndpoint();
             let slopeLen = vecNorm(dir);
@@ -329,17 +367,93 @@ export default class ActionManager {
                 var slope = selectedSlopes[0];
                 var endpoint = selectedEndpoints[0];
                 if(endpoint == 0) this.stabilizeList.push({first: slope, 
-                    second: {x: slope.x, y: slope.y, width: slope.width, height: 0}});
+                    second: {x: slope.x, 
+                             y: slope.y, 
+                             width: slope.width, 
+                             height: 0}});
                 else this.stabilizeList.push({first: slope,
-                    second: {x: slope.x, y: slope.y + slope.height, width: slope.width, height: 0}});
+                    second: {x: slope.x, 
+                             y: slope.y + slope.height, 
+                             width: slope.width, 
+                             height: 0}});
                 break;
             case ActionType.SIN:
                 var slope = selectedSlopes[0];
                 var endpoint = selectedEndpoints[0];
                 if(endpoint == 0) this.stabilizeList.push({first: slope,
-                    second: {x: slope.x, y: slope.y, width: 0, height: slope.height}});
+                    second: {x: slope.x, 
+                             y: slope.y, 
+                             width: 0, 
+                             height: slope.height}});
                 else this.stabilizeList.push({first: slope,
-                    second: {x: slope.x + slope.width, y: slope.y, width: 0, height: slope.height}});
+                    second: {x: slope.x + slope.width, 
+                             y: slope.y, 
+                             width: 0, 
+                             height: slope.height}});
+                break;
+            case ActionType.ADD:
+                var slope1 = selectedSlopes[0];
+                var slope2 = selectedSlopes[1];
+                var endpoint = selectedEndpoints[0];
+
+                // Should be an integer.
+                var length = slope2.getLength();
+
+                var first: Pair<Slope, BoundingBox>;
+
+                if(endpoint == 0){
+                    first = {first: slope1,
+                             second: {x: slope1.x, 
+                                      y: slope1.y, 
+                                      width: slope1.width + length * Math.sign(slope1.width), 
+                                      height: slope1.height + length * Math.sign(slope1.height)}};
+                }
+                else{
+                    first = {first: slope1,
+                             second: {x: slope1.x - length * Math.sign(slope1.width),
+                                      y: slope1.y - length * Math.sign(slope1.height),
+                                      width: slope1.width + length * Math.sign(slope1.width), 
+                                      height: slope1.height + length * Math.sign(slope1.height)}};
+                }
+                var second = {first: slope2,
+                              second: {x: slope2.x, 
+                                       y: slope2.y, 
+                                       width: 0, 
+                                       height: 0}};
+                this.updateList.push({first: first, second: second});
+                console.log(first, second);
+                break;
+            case ActionType.MULT:
+                var slope1 = selectedSlopes[0];
+                var slope2 = selectedSlopes[1];
+                var endpoint = selectedEndpoints[0];
+
+                // Should be an integer.
+                var mult = slope2.getLength() / Game.GRID_UNIT;
+
+                var first: Pair<Slope, BoundingBox>;
+
+                if(endpoint == 0){
+                    first = {first: slope1,
+                             second: {x: slope1.x, 
+                                      y: slope1.y, 
+                                      width: slope1.width * mult, 
+                                      height: slope1.height * mult}};
+                }
+                else{
+                    first = {first: slope1,
+                             second: {x: slope1.x + slope1.width - slope1.width * mult, 
+                                      y: slope1.y + slope1.height - slope1.height * mult,
+                                      width: slope1.width * mult, 
+                                      height: slope1.height * mult}};
+                }
+                var second = {first: slope2,
+                              second: {x: slope2.x, 
+                                       y: slope2.y, 
+                                       width: 0, 
+                                       height: 0}};
+                this.updateList.push({first: first, second: second});
+                console.log(first, second);
                 break;
             case ActionType.TEST:
                 break;
@@ -362,6 +476,12 @@ export default class ActionManager {
             case ActionType.SIN:
                 return [1, 1];
                 break;
+            case ActionType.ADD:
+                return [2, 1];
+                break;
+            case ActionType.MULT:
+                return [2, 1];
+                break;
             case ActionType.TEST:
                 return [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
                 break;
@@ -370,18 +490,26 @@ export default class ActionManager {
         }  
     }
 
-    /** Helper that returns whether each actionType should exclude considering
-     * slopes that are already stabilized. */
-    private excludeStabilized(type: ActionType): boolean{
+    /** Helper that returns whether each actionType should consider unstabilized
+     * slopes and / or stabilized slopes, in that order. 
+     * @param type - The required actionType.
+     */
+    private getSlopeTypes(type: ActionType): [boolean, boolean]{
         switch (type){
             case ActionType.COS:
-                return true;
+                return [true, false];
                 break;
             case ActionType.SIN:
-                return true;
+                return [true, false];
+                break;
+            case ActionType.ADD:
+                return [false, true];
+                break;
+            case ActionType.MULT:
+                return [false, true];
                 break;
             case ActionType.TEST:
-                return false;
+                return [true, true];
                 break;
             default:
                 throw new Error("Action does not match any valid type (maybe forgot to add?)");
@@ -409,5 +537,10 @@ export default class ActionManager {
     /** Helper to check if a <= n <= b. */
     private inRange(n: number, a: number, b: number): boolean{
         return n >= a && n <= b;
+    }
+
+    public exitAction(){
+        this.clearCurrentSelections();
+        this.currentAction = undefined;
     }
 }

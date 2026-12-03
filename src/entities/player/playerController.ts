@@ -42,7 +42,7 @@ export default class PlayerController {
 	private jumpCuttable: boolean = false;
 
 	/** Whether the player has just respawned and not let go of the respawn button. */
-	private respawned: boolean = false;
+	public respawned: boolean = false;
 
 	/** Bounding box that indnicates the player hitbox */
 	//public AABB: BoundingBox;
@@ -100,13 +100,6 @@ export default class PlayerController {
 	 * @param obstacles - Collection of Konva nodes on the stage to test for collisions.
 	 */
 	public update(dt: number, obstacles: kv.Node[] = [], slopes: Slope[] = []): void {
-		if(this.isRespawn() && !this.respawned){
-			this.respawn();
-			this.respawned = true;
-		}
-
-		if(!this.isRespawn()) this.respawned = false;
-
 		const dx = this.moveX(dt);
 		const dy = this.moveY(dt);
 
@@ -174,6 +167,7 @@ export default class PlayerController {
 	 * Respawns player at level spawn after death and sets currSpeed to 0.
 	 */
 	public respawn(){
+		if(this.respawned) return;
 		this.model.getSprite().x(this.spawnX);
 		this.model.getSprite().y(this.spawnY);
 		this.xSpeed = 0;
@@ -372,7 +366,7 @@ export default class PlayerController {
 	private getSlopeBoxes(slopes: Slope[]): BoundingBox[]{
 		let boxes: BoundingBox[] = [];
 		slopes.forEach(s => {
-			if(s.stabilized) boxes.push(s.getLineBox());
+			if(s.stabilized && !s.zero) boxes.push(s.getLineBox());
 		});
 		return boxes;
 	}
@@ -406,14 +400,6 @@ export default class PlayerController {
 		return this.input.isKeyDown('Space')
 				|| this.input.isKeyDown('ArrowUp')
 				|| this.input.isKeyDown('KeyW');
-	}
-
-	/**
-	 * Checks whether the respawn button is pressed in Input.
-	 * @returns whether the respawn button is pressed in Input.
-	 */
-	private isRespawn(){
-		return this.input.isKeyDown('KeyR');
 	}
 
 	/** Getter for the linked input object. */
