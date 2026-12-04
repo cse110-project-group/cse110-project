@@ -2,10 +2,27 @@
   "levelId": 2,
   "spawnPoint": { "x": 4, "y": 19 },
   "platforms": [
-    { "upperLeft": { "x": 0, "y": 21 }, "width": 57, "height": 3 }
+    { "upperLeft": { "x": 0, "y": 20 }, "width": 57, "height": 2 },
+    { "upperLeft": { "x": 25, "y": 8 }, "width": 10, "height": 1 },
+    { "upperLeft": { "x": 48, "y": 8 }, "width": 9, "height": 1 },
+    { "upperLeft": { "x": 35, "y": 13 }, "width": 19, "height": 1 }
   ],
-  "walls": [],
-  "slopes": [],
-  "spikes": [],
-  "actions": []
+  "walls": [
+    { "upperLeft": { "x": 25, "y": 9 }, "width": 1, "height": 12 },
+    { "upperLeft": { "x": 54, "y": 2 }, "width": 3, "height": 11 },
+    { "upperLeft": { "x": 54, "y": 14 }, "width": 3, "height": 4 },
+    { "upperLeft": { "x": 51, "y": 0 }, "width": 1, "height": 12 }
+  ],
+  "slopes": [
+    { "startPoint": { "x": 26, "y": 19 }, "xComponent": 5, "yComponent": -1 },
+    { "startPoint": { "x": 10, "y": 17 }, "xComponent": 6, "yComponent": -1 },
+    { "startPoint": { "x": 3, "y": 11 }, "xComponent": 6, "yComponent": -1 },
+    { "startPoint": { "x": 10, "y": 6 }, "xComponent": 7, "yComponent": -1 },
+    { "startPoint": { "x": 30, "y": 6 }, "xComponent": 20, "yComponent": -1 }
+  ],
+  "spikes": [
+    { "upperLeft": { "x": 25, "y": 7 }, "width": 20 },
+    { "upperLeft": { "x": 26, "y": 19 }, "width": 25 }
+  ],
+  "actions": ["COS", "ADD", "MULT"]
 }
