@@ -12,6 +12,7 @@ import {
 
 async function main() {
   let currentScreen: { destroy: () => void } | undefined;
+  let activeGame: Game | undefined;
 
   let transitioning = false;
 
@@ -36,6 +37,9 @@ async function main() {
       }
 
       // Switch only after initialization succeeds.
+      activeGame?.destroy();
+      activeGame = undefined;
+
       const previousScreen = currentScreen;
       currentScreen = newScreen;
       previousScreen?.destroy();
@@ -60,7 +64,9 @@ async function showMainMenu() {
           transitioning = true;
 
           try {
+            activeGame?.destroy();
             const game = new Game();
+            activeGame = game;
 
             currentScreen?.destroy();
             currentScreen = undefined;
@@ -130,6 +136,11 @@ async function showMiniGameScreen() {
       )
     );
   }
+
+  window.addEventListener('beforeunload', () => {
+    activeGame?.destroy();
+    activeGame = undefined;
+  });
 
   await showMainMenu();
 }

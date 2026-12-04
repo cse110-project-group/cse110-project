@@ -114,7 +114,7 @@ export function loadLevel(
 		width: stageWidth,
 		height: spikeHeight,
 		fill: '#c53030',
-		name: 'spikes'
+		name: 'spikes bottom-spikes'
 	}));
 
 	for (const rect of [...level.platforms, ...level.walls]) {

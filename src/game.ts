@@ -41,12 +41,23 @@ export default class Game {
 	/** Timestamp of the previous frame, in milliseconds. */
 	private lastTime = 0;
 	private hasLoggedEmptyLevels = false;
+	private rafId: number | null = null;
+	private isDestroyed = false;
 
 	slopeArray: Slope[] = [];
 
 	private handleResize = () => {
-		this.stage.width(window.innerWidth);
-		this.stage.height(window.innerHeight);
+		const width = window.innerWidth;
+		const height = window.innerHeight;
+		this.stage.width(width);
+		this.stage.height(height);
+
+		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
+		if (bottomSpikes) {
+			bottomSpikes.y(height - 30);
+			bottomSpikes.width(width);
+		}
+
 		this.gameLayer.batchDraw();
 	};
 
@@ -59,7 +70,6 @@ export default class Game {
 		});
 		this.gameLayer = new kv.Layer();
 		this.stage.add(this.gameLayer);
-		window.addEventListener('resize', this.handleResize);
 
 		// below are the test platforms so u can test movement, delete when we have levels
 		// START TEST PLATFORMS
@@ -174,6 +184,7 @@ export default class Game {
 					loadLevel(this.levels[this.currentLevelIndex],
 							  this.gameLayer, this.player);
 		}
+		window.addEventListener('resize', this.handleResize);
 
 		this.gameLayer.draw();
 	}
@@ -187,6 +198,8 @@ export default class Game {
 	 * @param time - High-resolution timestamp from `requestAnimationFrame`.
 	 */
 	private gameLoop = (time: number) => {
+		if (this.isDestroyed) return;
+
 		const deltaTime = Math.min(
 			Game.MAX_DELTA_TIME,
 			Math.max(0, (time - this.lastTime) / 1000)
@@ -204,7 +217,7 @@ export default class Game {
 				console.error('No valid levels available.');
 				this.hasLoggedEmptyLevels = true;
 			}
-			requestAnimationFrame(this.gameLoop);
+			this.rafId = requestAnimationFrame(this.gameLoop);
 			return;
 		}
 
@@ -219,24 +232,33 @@ export default class Game {
 						loadLevel(this.levels[this.currentLevelIndex],
 								  this.gameLayer, this.player);
 			} else {
+				this.destroy();
 				window.location.reload();
 				return;
 			}
 		}
 
-		requestAnimationFrame(this.gameLoop);
+		this.rafId = requestAnimationFrame(this.gameLoop);
 	}
 
 	public getPlayer() { return this.player; }
 
 	/** Starts the game loop. Call once after constructing the game. */
 	public start() {
+		if (this.isDestroyed) return;
 		this.lastTime = performance.now();
-		requestAnimationFrame(this.gameLoop);
+		this.rafId = requestAnimationFrame(this.gameLoop);
 	}
 
 	public destroy(): void {
+		if (this.isDestroyed) return;
+		this.isDestroyed = true;
+		if (this.rafId !== null) {
+			cancelAnimationFrame(this.rafId);
+			this.rafId = null;
+		}
 		window.removeEventListener('resize', this.handleResize);
+		this.input.destroy();
 		unloadLevel(this.gameLayer);
 		this.stage.destroy();
 	}
