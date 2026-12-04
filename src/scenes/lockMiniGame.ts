@@ -98,7 +98,7 @@ export function initLockMiniGame(
 			fill: '#1a202c',
 		}),
 		new Konva.Circle({
-			x: 777,
+			x: 877,
 			y: 425,
 			radius: 228,
 			fill: '#2d3748',
@@ -106,7 +106,7 @@ export function initLockMiniGame(
 			strokeWidth: 6,
 		}),
 		new Konva.Circle({
-			x: 777,
+			x: 877,
 			y: 425,
 			radius: 158,
 			fill: '#1a202c',
@@ -188,7 +188,7 @@ export function initLockMiniGame(
 	//Equation box
 	layer.add(
 		new Konva.Rect({
-			x: 97,
+			x: 197,
 			y: 250,
 			width: 400,
 			height: 100,
@@ -200,7 +200,7 @@ export function initLockMiniGame(
 	);
 
 	const equationText = new Konva.Text({
-		x: 97,
+		x: 197,
 		y: 285,
 		width: 400,
 		align: 'center',
@@ -212,7 +212,7 @@ export function initLockMiniGame(
 	layer.add(equationText);
 
 	const statusText = new Konva.Text({
-		x: 97,
+		x: 197,
 		y: 370,
 		width: 400,
 		align: 'center',
@@ -225,7 +225,7 @@ export function initLockMiniGame(
 
 	// 3. Four combination display slots (left side)
 	const slotLabels: Konva.Text[] = [];
-	const slotStartX = 188;
+	const slotStartX = 288;
 	const slotY = 410;
 
 	for (let i = 0; i < 2; i++) {
@@ -279,7 +279,7 @@ export function initLockMiniGame(
 	}
 
 	// 4. Circular 12-position unit-circle dial aligned over the stone wheel medallions
-	const dialCenterX = 777;
+	const dialCenterX = 877;
 	const dialCenterY = 425;
 	const dialRadius = 192;
 
@@ -461,7 +461,7 @@ export function initLockMiniGame(
 		layer.add(btn);
 	}
 
-	createSimpleButton(120, 555, 'Clear', '#4a5568', () => {
+	createSimpleButton(220, 555, 'Clear', '#4a5568', () => {
 		if (isTransitioning) return;
 		enteredCode = [];
 		refreshSlots();
@@ -471,7 +471,7 @@ export function initLockMiniGame(
 	});
 
 	if (onCancel) {
-		createSimpleButton(306, 555, 'Exit', '#c53030', () => {
+		createSimpleButton(406, 555, 'Exit', '#c53030', () => {
 			destroy();
 			onCancel();
 		});
