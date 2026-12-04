@@ -15,7 +15,7 @@ import {
   initTutorialScene,
   preloadTutorialAssets,
 } from './scenes/tutorialScene.ts';
-  initCompletionScene,
+import { initCompletionScene,
   preloadCompletionAssets,
 } from './scenes/completeScene.ts';
 import { getSaveManager } from './save/saveSession';
