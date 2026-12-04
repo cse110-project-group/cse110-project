@@ -79,12 +79,12 @@ export async function initMiniGameScene(
    new Konva.Text({
      text: "MINI GAMES",
      x: WIDTH / 2 - 190 - 180,
-     y: 170,
+     y: 200,
      width: 360,
      align: "center",
      fontSize: 40,
      fontStyle: "bold",
-     fill: "orange",
+     fill: "black",
    })
  );
 
@@ -96,11 +96,11 @@ export async function initMiniGameScene(
  ];
 
 
- const btnW = 250;
- const btnH = 75;
- const buttonX = WIDTH / 2 - 190;
- const startY = 270;
- const gap = 125;
+  const btnW = 50 * 5;
+  const btnH = 15 * 5;
+  const buttonX = WIDTH / 2 - 190;
+  const startY = 315;
+  const gap = 105;
 
 
  miniGames.forEach((game, index) => {

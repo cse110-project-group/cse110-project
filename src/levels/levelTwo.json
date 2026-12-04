@@ -1,5 +1,5 @@
 {
-  "levelId": 2,
+  "levelId": 6,
   "spawnPoint": { "x": 4, "y": 19 },
   "platforms": [
     { "upperLeft": { "x": 0, "y": 21 }, "width": 57, "height": 3 }
