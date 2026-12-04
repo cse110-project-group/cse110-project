@@ -222,14 +222,16 @@ export function validActionType(data: unknown, name: string): ActionType {
  * @param {string} name - The slope the object is supposed to represent in a Slopes array, eg. Slopes[0].
  * @returns {Slope} A Slope object with data read from the object.
  * @throws {Error} If data is not a valid object or data.startPoint is not a valid Point.
- * or data.xComponent/data.yComponent === 0.
+ * or both data.xComponent and data.yComponent === 0.
  */
 export function validSlope(data: unknown, name: string): Slope {
 	const slope = validObject(data, name);
+	if(slope.xComponent === 0 && slope.yComponent === 0) 
+		throw new Error("Slope must not be initialized to be zeroed.")
 	return {
 		startPoint: validPoint(slope.startPoint, `${name}.startPoint`),
-		xComponent: validNonZeroNumber(slope.xComponent, `${name}.xComponent`),
-		yComponent: validNonZeroNumber(slope.yComponent, `${name}.yComponent`)
+		xComponent: validNumber(slope.xComponent, `${name}.xComponent`),
+		yComponent: validNumber(slope.yComponent, `${name}.yComponent`)
 	};
 }
 

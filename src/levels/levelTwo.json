@@ -1,11 +1,22 @@
 {
   "levelId": 2,
-  "spawnPoint": { "x": 4, "y": 20 },
+  "spawnPoint": { "x": 4, "y": 19 },
   "platforms": [
-    { "upperLeft": { "x": 0, "y": 24 }, "width": 57, "height": 8 }
+    { "upperLeft": { "x": 0, "y": 22 }, "width": 10, "height": 10 },
+    { "upperLeft": { "x": 55, "y": 0 }, "width": 2, "height": 23 },
+    { "upperLeft": { "x": 30, "y": 28 }, "width": 27, "height": 4 },
+    { "upperLeft": { "x": 34, "y": 21 }, "width": 7, "height": 2 },
+    { "upperLeft": { "x": 43, "y": 21 }, "width": 14, "height": 2 },
+    { "upperLeft": { "x": 23, "y": 15 }, "width": 12, "height": 17 }
   ],
   "walls": [],
-  "slopes": [],
-  "spikes": [],
-  "actions": []
+  "slopes": [
+    { "startPoint": { "x": 13, "y": 19 }, "xComponent": 5, "yComponent": 3 },
+    { "startPoint": { "x": 1297.5, "y": 8 }, "xComponent": 3, "yComponent": 5 }
+  ],
+  "spikes": [
+    { "upperLeft": { "x": 43, "y": 20 }, "width": 12, "height": 1 },
+    { "upperLeft": { "x": 35, "y": 20 }, "width": 6, "height": 1 }
+  ],
+  "actions": ["COS", "SIN"]
 }

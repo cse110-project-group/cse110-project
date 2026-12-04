@@ -107,17 +107,6 @@ export function loadLevel(
 		name: 'solid'
 	}));
 
-	// Bottom dungeon spikes (30px tall at the bottom of the screen)
-	const spikeHeight = 30;
-	gameLayer.add(new kv.Rect({
-		x: 0,
-		y: stageHeight - spikeHeight,
-		width: stageWidth,
-		height: spikeHeight,
-		fill: '#c53030',
-		name: 'spikes bottom-spikes'
-	}));
-
 	for (const rect of [...level.platforms, ...level.walls]) {
 		const platform = new Platform(
 			rect.upperLeft.x * Game.GRID_UNIT, 
@@ -129,10 +118,12 @@ export function loadLevel(
 	}
 
 	for (const slope of level.slopes) {
-		let slopeObject = new Slope(slope.startPoint.x * Game.GRID_UNIT,
-									slope.startPoint.y * Game.GRID_UNIT,
-									slope.xComponent * Game.GRID_UNIT,
-									slope.yComponent * Game.GRID_UNIT);
+		let slopeObject = new Slope(
+			Number.isInteger(slope.startPoint.x) ? slope.startPoint.x * Game.GRID_UNIT : slope.startPoint.x,
+			Number.isInteger(slope.startPoint.y) ? slope.startPoint.y * Game.GRID_UNIT : slope.startPoint.y,
+			Number.isInteger(slope.xComponent) ? slope.xComponent * Game.GRID_UNIT : slope.xComponent,
+			Number.isInteger(slope.yComponent) ? slope.yComponent * Game.GRID_UNIT : slope.yComponent);
+
 		slopeList.push(slopeObject);
 		gameLayer.add(slopeObject.getSprite());
 	}
@@ -144,23 +135,34 @@ export function loadLevel(
 		gameLayer.add(spikes.getSprite());
 	}
 
-	const actionCount = level.actions.length;
-	for (let a = 0; a < actionCount; ++a){
-		let x = a * actionSeparation -
-				Math.max(0, actionCount / 2.0 - 0.5) * actionSeparation;
-		let actionObject = new Action(player.controller.getInput(),
-									  actionManager,
-									  level.actions[a],
-									  stageWidth / 2 + x,
-									  stageHeight - actionYOffset);
-		gameLayer.add(actionObject.getSprite());
-	}
+	// Bottom dungeon spikes (30px tall at the bottom of the screen)
+	const spikeHeight = 30;
+	gameLayer.add(new kv.Rect({
+		x: 0,
+		y: stageHeight - spikeHeight,
+		width: stageWidth,
+		height: spikeHeight,
+		fill: '#c53030',
+		name: 'spikes bottom-spikes'
+	}));
 
 	player.controller.setSpawn(level.spawnPoint.x * Game.GRID_UNIT, 
 								level.spawnPoint.y * Game.GRID_UNIT);
 	player.controller.respawn();
 
 	player.getSprite().moveToTop();
+
+	const actionCount = level.actions.length;
+	for (let a = 0; a < actionCount; ++a){
+		let x = a * actionSeparation
+		let actionObject = new Action(player.controller.getInput(),
+									  actionManager,
+									  level.actions[a],
+									  actionSeparation / 2 + x,
+									  stageHeight - actionYOffset);
+		gameLayer.add(actionObject.getSprite());
+	}
+	
 	gameLayer.batchDraw();
 
 	return [slopeList, actionManager];

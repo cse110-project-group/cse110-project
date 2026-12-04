@@ -12,8 +12,8 @@ export default class PlayerModel {
 	private sprite: kv.Image;
 
 	/** Matches player-sprite.png's 555x1173 aspect ratio so the art isn't stretched. */
-	public static readonly SPRITE_RADIUS_X = 23.5;
-	public static readonly SPRITE_RADIUS_Y = 50;
+	public static readonly SPRITE_RADIUS_X = 26;
+	public static readonly SPRITE_RADIUS_Y = 56;
 
 	/**
 	 * @param x - Initial x position of the sprite's center, in pixels.

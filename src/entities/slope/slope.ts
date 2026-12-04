@@ -41,17 +41,7 @@ export default class Slope {
      */ 
     constructor(x: number, y: number, 
                 width: number, height: number) {
-
-        if(x % Game.GRID_UNIT != 0) throw new Error(
-            "Invalid x, should be an integer multiple of grid unit length. (Maybe calculation error?)");
-        if(y % Game.GRID_UNIT != 0) throw new Error(
-            "Invalid y, should be an integer multiple of grid unit length. (Maybe calculation error?)");
-
-        if(width % Game.GRID_UNIT != 0) throw new Error(
-            "Invalid width, should be an integer multiple of grid unit length. (Maybe calculation error?)");
-        if(height % Game.GRID_UNIT != 0) throw new Error(
-            "Invalid height, should be an integer multiple of grid unit length. (Maybe calculation error?)");
-
+                    
         this.model = new SlopeModel(x, y, width, height);
         this.controller = new SlopeController(this.model);
 

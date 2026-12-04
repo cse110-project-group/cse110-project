@@ -22,5 +22,5 @@
     { "upperLeft": { "x": 27, "y": 10 }, "width": 1, "height": 1 },
     { "upperLeft": { "x": 47, "y": 14 }, "width": 1, "height": 1 }
   ],
-  "actions": ["SIN", "COS"]
+  "actions": ["COS", "SIN"]
 }
