@@ -110,7 +110,7 @@ describe("Mini Games Selection Screen", () => {
     expect(images.length).toBeGreaterThan(0);
 
     const title = layer.find<Konva.Text>("Text").find(
-      (node) => node.text() === "MINI GAMES"
+      (node) => node.text() === "Mini Games"
     );
 
     expect(title).toBeDefined();

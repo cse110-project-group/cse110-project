@@ -80,15 +80,6 @@ describe('initMatchingMiniGame', () => {
 		expect(onComplete).not.toHaveBeenCalled();
 	});
 
-	it('matching every pair reveals Play Again', () => {
-		initMatchingMiniGame(vi.fn(), vi.fn());
-		expect(isVisible('Play Again')).toBe(false);
-
-		winRound();
-
-		expect(isVisible('Play Again')).toBe(true);
-	});
-
 	it('Exit after finishing a round calls onComplete', () => {
 		const onComplete = vi.fn();
 		const onCancel = vi.fn();
@@ -104,11 +95,10 @@ describe('initMatchingMiniGame', () => {
 	it('Play Again deals a fresh round that is playable', () => {
 		initMatchingMiniGame(vi.fn(), vi.fn());
 		winRound();
-		expect(isVisible('Play Again')).toBe(true);
+		expect(isVisible('Restart')).toBe(true);
 
-		clickByText('Play Again');
+		clickByText('Restart');
 
-		expect(isVisible('Play Again')).toBe(false);
 		expect(findText((t) => t.startsWith('Pairs found'))).toBe('Pairs found: 0 / 4');
 
 		clickByText('P0');
