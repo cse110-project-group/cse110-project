@@ -5,6 +5,7 @@ import {
   initMiniGameScene,
   preloadMiniGameAssets,
 } from "./scenes/miniGameScene";
+import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
 
 async function main() {
   let currentScreen: { destroy: () => void } | undefined;
@@ -91,6 +92,21 @@ async function showMainMenu() {
     );
   }
 
+async function showMatchingMiniGame() {
+	await switchTo(
+    	async () => true,
+    	async () =>
+      		initMatchingMiniGame(
+        		() => {
+          			void showMiniGameScreen();
+        		},
+        	() => {
+          	void showMiniGameScreen();
+        }
+    )
+  	);
+}
+
 async function showMiniGameScreen() {
     await switchTo(
       preloadMiniGameAssets,
@@ -99,13 +115,19 @@ async function showMiniGameScreen() {
           // Return to the Main Menu.
           void showMainMenu();
         },
+
         (gameId) => {
+			if (gameId==1) {
+				void showMatchingMiniGame();
+			} else {
+				console.log(`Mini game ${gameId} selected`)
+			}
           console.log(`Mini Game ${gameId} selected`);
         }
       )
     );
   }
-  
+
   await showMainMenu();
 }
 
