@@ -128,8 +128,8 @@ export async function initMiniGameScene(
      label: "Back",
      x: 450,
      y: startY + miniGames.length * gap,
-     width: 220,
-     height: 75,
+     width: btnW,
+     height: btnH,
      onClick: onBack,
    })
  );
