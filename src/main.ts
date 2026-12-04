@@ -4,7 +4,8 @@ import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
 import {
   initMiniGameScene,
   preloadMiniGameAssets,
-} from "./scenes/miniGameScene.ts";
+} from "./scenes/miniGameScene";
+import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
 import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
@@ -101,6 +102,20 @@ async function showMainMenu() {
     );
   }
 
+async function showMatchingMiniGame() {
+	await switchTo(
+    	async () => true,
+    	async () =>
+      		initMatchingMiniGame(
+        		() => {
+          			void showMiniGameScreen();
+        		},
+        	() => {
+          	void showMiniGameScreen();
+        }
+    )
+  	);
+}
   async function showLockMiniGame() {
     await switchTo(
       preloadLockMiniGameAssets,
@@ -127,11 +142,14 @@ async function showMiniGameScreen() {
           void showMainMenu();
         },
         (gameId) => {
-          if (gameId === 2) {
-            void showLockMiniGame();
-          } else {
-            console.log(`Mini Game ${gameId} selected`);
-          }
+			if (gameId === 1) {
+				void showMatchingMiniGame();
+			}
+         	else if (gameId === 2) {
+            	void showLockMiniGame();
+          	} else {
+            	console.log(`Mini Game ${gameId} selected`);
+          	}
         }
       )
     );
