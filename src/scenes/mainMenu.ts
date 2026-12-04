@@ -72,17 +72,18 @@ export async function init(
   }
 
   const { stage, layer: menuLayer, destroy } = createScene();
+  const buttonX = WIDTH / 2 - 190;
 
   try {
     menuLayer.add(
       new Konva.Image({ image: bgImg, width: WIDTH, height: HEIGHT })
     );
 
-    // Add the title.
+   // Add the title.
    menuLayer.add(
      new Konva.Text({
        text: "Trig Temple Rush",
-       x: WIDTH / 2 - 190 - 180,
+       x: buttonX - 180,
        y: 180,
        width: 360,
        align: "center",
@@ -96,9 +97,8 @@ export async function init(
 
     const btnW = 50 * 5;
     const btnH = 15 * 5;
-    const buttonX = WIDTH / 2 - 190;
-    const startY = 315;
-    const gap = 105;
+    const startY = 285;
+    const gap = 95;
 
     const buttons = [
       { label: "Start Game", onClick: onStart },
@@ -119,8 +119,6 @@ export async function init(
         })
       );
     });
-
-    stage.add(menuLayer);
 
     return {
       stage,
