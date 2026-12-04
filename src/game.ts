@@ -1,4 +1,3 @@
-
 import Input from './systems/input.ts';
 import kv from 'konva';
 import Player from './entities/player/player.ts';
@@ -46,6 +45,8 @@ export default class Game {
 
     private justCancelled = false;
 
+    private onAllLevelsComplete?: () => void;
+
     private handleResize = () => {
         const width = window.innerWidth;
         const height = window.innerHeight;
@@ -87,7 +88,12 @@ export default class Game {
      * If no starting level is supplied, starts at Level 1
      * (the first level in sorted order).
      */
-    constructor(startingLevelId?: number) {
+    constructor(
+        startingLevelId?: number,
+        onAllLevelsComplete?: () => void
+    ) {
+        this.onAllLevelsComplete = onAllLevelsComplete;
+
         // Parse and sort all level JSON files.
         const parser = new LevelParser();
 
@@ -258,7 +264,11 @@ export default class Game {
             } else {
                 // Final level completed.
                 this.destroy();
-                window.location.reload();
+                if (this.onAllLevelsComplete) {
+                    this.onAllLevelsComplete();
+                } else {
+                    window.location.reload();
+                }
             }
         } catch (error) {
             console.error(

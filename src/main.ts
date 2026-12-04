@@ -15,6 +15,9 @@ import {
   initTutorialScene,
   preloadTutorialAssets,
 } from './scenes/tutorialScene.ts';
+import { initCompletionScene,
+  preloadCompletionAssets,
+} from './scenes/completeScene.ts';
 import { getSaveManager } from './save/saveSession';
 
 async function main() {
@@ -104,7 +107,9 @@ async function startGame(levelId?: number): Promise<void> {
         );
       }
 
-      const game = new Game(targetLevelId);
+      const game = new Game(targetLevelId, () => {
+        void showCompletionScreen();
+      });
 
       activeGame?.destroy();
       activeGame = game;
@@ -171,13 +176,31 @@ async function showLevelScreen() {
     );
   }
 
-/**
- * Matching Game.
- *
- * Save each successful round immediately.
- * Wait for pending saves before returning to the menu.
-*/
-async function showMatchingMiniGame() {
+  /**
+   * Display the completion screen after all levels are cleared.
+   */
+  async function showCompletionScreen() {
+    await switchTo(
+      preloadCompletionAssets,
+      () =>
+        initCompletionScene(
+          () => {
+            void showMainMenu();
+          },
+          () => {
+            void showLevelScreen();
+          }
+        )
+    );
+  }
+
+  /**
+   * Matching Game.
+   *
+   * Save each successful round immediately.
+   * Wait for pending saves before returning to the menu.
+   */
+  async function showMatchingMiniGame() {
     let pendingSave: Promise<void> = Promise.resolve();
     let isLeaving = false;
 
