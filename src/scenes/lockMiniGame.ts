@@ -272,6 +272,7 @@ export function initLockMiniGame(
 		refreshSlots();
 
 		if (enteredCode.length === 2) {
+			attempts++;
 			isTransitioning = true;
 			const isMatch = enteredCode.every(
 				(val, idx) => val === targetCode[idx]

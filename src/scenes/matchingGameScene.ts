@@ -133,6 +133,7 @@ export function initMatchingMiniGame(
 				if (round.isComplete()) {
 					hasCompleted = true;
 					isTransitioning = true;
+					onRoundComplete?.(attempts);
 					setStatus("Good job! Press Restart to play a new round.")
 				} else {
 				}

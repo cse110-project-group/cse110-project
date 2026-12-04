@@ -206,6 +206,24 @@ async function showMatchingMiniGame() {
             returnToMiniGames();
           },
           'easy',
+          (attempts) => {
+            // Called when all four pairs are matched.
+            // Queue saves so multiple rounds do not
+            // overwrite each other through concurrent writes.
+            pendingSave = pendingSave.then(async () => {
+              try {
+                await recordMinigame(
+                  'matching-game',
+                  attempts
+                );
+              } catch (error) {
+                console.error(
+                  'Failed to save Matching Game progress:',
+                  error
+                );
+              }
+            });
+          }
         )
     );
 }
