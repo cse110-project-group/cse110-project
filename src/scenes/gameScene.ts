@@ -7,6 +7,7 @@ import Slope from '../entities/slope/slope.ts';
 import Action from '../entities/action/action.ts';
 import ActionManager from '../systems/actionManager.ts';
 import { loadCachedImage } from '../systems/imageCache.ts';
+import Game from '../game.ts';
 
 const LEVEL_BG = '/assets/bg_level.png';
 const bgResizeHandlers = new WeakMap<kv.Layer, () => void>();
@@ -119,24 +120,27 @@ export function loadLevel(
 
 	for (const rect of [...level.platforms, ...level.walls]) {
 		const platform = new Platform(
-			rect.upperLeft.x, rect.upperLeft.y, rect.width, rect.height
+			rect.upperLeft.x * Game.GRID_UNIT, 
+			rect.upperLeft.y * Game.GRID_UNIT, 
+			rect.width * Game.GRID_UNIT, 
+			rect.height * Game.GRID_UNIT
 		);
 		gameLayer.add(platform.getSprite());
 	}
 
 	for (const slope of level.slopes) {
-		let slopeObject = new Slope(slope.startPoint.x,
-									slope.startPoint.y,
-									slope.xComponent,
-									slope.yComponent);
+		let slopeObject = new Slope(slope.startPoint.x * Game.GRID_UNIT,
+									slope.startPoint.y * Game.GRID_UNIT,
+									slope.xComponent * Game.GRID_UNIT,
+									slope.yComponent * Game.GRID_UNIT);
 		slopeList.push(slopeObject);
 		gameLayer.add(slopeObject.getSprite());
 	}
 
 	for (const row of level.spikes) {
-		const spikes = new SpikesModel(row.upperLeft.x,
-									   row.upperLeft.y,
-									   row.width);
+		const spikes = new SpikesModel(row.upperLeft.x * Game.GRID_UNIT,
+									   row.upperLeft.y * Game.GRID_UNIT,
+									   row.width * Game.GRID_UNIT);
 		gameLayer.add(spikes.getSprite());
 	}
 

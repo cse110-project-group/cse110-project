@@ -2,7 +2,7 @@
   "levelId": 2,
   "spawnPoint": { "x": 120, "y": 580 },
   "platforms": [
-    { "upperLeft": { "x": 0, "y": 630 }, "width": 1920, "height": 90 }
+    { "upperLeft": { "x": 0, "y": 21 }, "width": 57, "height": 3 }
   ],
   "walls": [],
   "slopes": [],
