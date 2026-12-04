@@ -156,6 +156,7 @@ export default class Game {
 		if(this.isRestart() && !this.player.justRespawned()){
 			this.player.respawn();
 			this.player.setRespawned(true);
+			this.actionManager.clearUpdates();
 			this.actionManager.clearCurrentSelections();
 			this.resetSlopeArray();
 			console.log(this.slopeArray);
