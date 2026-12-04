@@ -59,6 +59,7 @@ export async function init(
   onStart: () => void,
   onLevels: () => void,
   onMiniGames: () => void,
+  onTutorial: () => void,
 ): Promise<MainMenu | undefined> {
   let bgImg: HTMLImageElement;
   let playImg: HTMLImageElement;
@@ -72,18 +73,19 @@ export async function init(
   }
 
   const { stage, layer: menuLayer, destroy } = createScene();
+  const buttonX = WIDTH / 2 - 190;
 
   try {
     menuLayer.add(
       new Konva.Image({ image: bgImg, width: WIDTH, height: HEIGHT })
     );
 
-    // Add the title.
+   // Add the title.
    menuLayer.add(
      new Konva.Text({
        text: "Trig Temple Rush",
-       x: WIDTH / 2 - 190 - 180,
-       y: 200,
+       x: buttonX - 180,
+       y: 180,
        width: 360,
        align: "center",
        fontSize: 40,
@@ -94,14 +96,14 @@ export async function init(
 
     const btnW = 50 * 5;
     const btnH = 15 * 5;
-    const buttonX = WIDTH / 2 - 190;
-    const startY = 315;
-    const gap = 125;
+    const startY = 285;
+    const gap = 95;
 
     const buttons = [
       { label: "Start Game", onClick: onStart },
       { label: "Levels", onClick: onLevels },
       { label: "Mini Games", onClick: onMiniGames },
+      { label: "Tutorial", onClick: onTutorial },
     ];
 
     buttons.forEach(({ label, onClick }, i) => {
@@ -117,8 +119,6 @@ export async function init(
         })
       );
     });
-
-    stage.add(menuLayer);
 
     return {
       stage,
