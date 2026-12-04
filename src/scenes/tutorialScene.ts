@@ -83,3 +83,85 @@ function addTutorialSection(
 	);
 }
 
+// Create the Tutorial screen.
+export async function initTutorialScene(
+	onBack: () => void
+): Promise<TutorialScene | undefined> {
+	let bgImg: HTMLImageElement;
+	let buttonImg: HTMLImageElement;
+
+	// Load assets before creating the Stage.
+	try {
+		[bgImg, buttonImg] = await loadTutorialAssets();
+	} catch (err) {
+		console.error(err);
+		return undefined;
+	}
+
+	const { stage, layer, destroy } = createScene();
+
+	try {
+		// Add the existing game background.
+		layer.add(
+			new Konva.Image({
+				image: bgImg,
+				width: WIDTH,
+				height: HEIGHT,
+				listening: false,
+			})
+		);
+
+		// Add the main parchment panel.
+		layer.add(
+			new Konva.Rect({
+				x: 80,
+				y: 45,
+				width: WIDTH - 160,
+				height: HEIGHT - 90,
+				fill: "#F4D28B",
+				stroke: "#51391D",
+				strokeWidth: 6,
+				cornerRadius: 18,
+				listening: false,
+			})
+		);
+
+		// Add the Tutorial title.
+		layer.add(
+			new Konva.Text({
+				text: "HOW TO PLAY",
+				x: 0,
+				y: 65,
+				width: WIDTH,
+				align: "center",
+				fontSize: 46,
+				fontStyle: "bold",
+				fill: "#59391D",
+				listening: false,
+			})
+		);
+
+		// Add a short subtitle.
+		layer.add(
+			new Konva.Text({
+				text: "Learn the basics of Trig Temple Rush",
+				x: 0,
+				y: 125,
+				width: WIDTH,
+				align: "center",
+				fontSize: 24,
+				fill: "#735534",
+				listening: false,
+			})
+		);
+
+		return {
+			stage,
+			destroy,
+		};
+	} catch (err) {
+		destroy();
+		console.error("Failed to build Tutorial screen:", err);
+		return undefined;
+	}
+}
