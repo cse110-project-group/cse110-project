@@ -155,6 +155,74 @@ export async function initTutorialScene(
 			})
 		);
 
+		// Section 1: Movement.
+		addTutorialSection(
+			layer,
+			"1. Movement",
+			[
+				"A / Left Arrow: Move left",
+				"D / Right Arrow: Move right",
+				"Space / W / Up Arrow: Jump",
+				"Release early for a shorter jump.",
+			].join("\n"),
+			120,
+			180
+		);
+
+		// Section 2: Clearing levels.
+		addTutorialSection(
+			layer,
+			"2. Clearing Levels",
+			[
+				"Use platforms to cross the room.",
+				"Reach the right edge of the level.",
+				"Clear each level to advance.",
+			].join("\n"),
+			660,
+			180
+		);
+
+		// Section 3: Trigonometry abilities.
+		addTutorialSection(
+			layer,
+			"3. Trigonometry Abilities",
+			[
+				"COS: Turn a slope horizontal.",
+				"SIN: Turn a slope vertical.",
+				"Select an ability when available.",
+				"Select a slope, then an endpoint.",
+			].join("\n"),
+			120,
+			382
+		);
+
+		// Section 4: Obstacles.
+		addTutorialSection(
+			layer,
+			"4. Obstacles",
+			[
+				"Platforms: Surfaces to stand on.",
+				"Walls: Block your movement.",
+				"Spikes: Return you to your spawn.",
+				"Avoid falling onto spikes.",
+			].join("\n"),
+			660,
+			382
+		);
+
+		// Add the Back button.
+		layer.add(
+			createButton({
+				image: buttonImg,
+				label: "Back",
+				x: WIDTH / 2,
+				y: 625,
+				width: 220,
+				height: 70,
+				onClick: onBack,
+			})
+		);
+
 		return {
 			stage,
 			destroy,
