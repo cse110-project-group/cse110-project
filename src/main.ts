@@ -6,7 +6,6 @@ import {
   preloadMiniGameAssets,
 } from "./scenes/miniGameScene";
 import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
-} from "./scenes/miniGameScene.ts";
 import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
@@ -142,24 +141,15 @@ async function showMiniGameScreen() {
           // Return to the Main Menu.
           void showMainMenu();
         },
-
         (gameId) => {
-			if (gameId==1) {
+			if (gameId === 1) {
 				void showMatchingMiniGame();
-			} else {
-				console.log(`Mini game ${gameId} selected`)
 			}
-          console.log(`Mini Game ${gameId} selected`);
-        }
-      )
-    );
-  }
-
-          if (gameId === 2) {
-            void showLockMiniGame();
-          } else {
-            console.log(`Mini Game ${gameId} selected`);
-          }
+         	else if (gameId === 2) {
+            	void showLockMiniGame();
+          	} else {
+            	console.log(`Mini Game ${gameId} selected`);
+          	}
         }
       )
     );
