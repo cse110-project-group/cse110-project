@@ -33,8 +33,9 @@ async function createTestScreen(
 
 // Destroy a screen and remove it from the cleanup collection.
 function destroyTestScreen(screen: TutorialScene): void {
-	screens.delete(screen);
-	screen.destroy();
+	if (screens.delete(screen)) {
+		screen.destroy();
+	}
 }
 
 // Find a button by its label.
@@ -53,7 +54,10 @@ function findButton(
 	return group;
 }
 
+let stagesBeforeTest: Set<Konva.Stage>;
+
 beforeEach(() => {
+    stagesBeforeTest = new Set(Konva.stages);
 	vi.mocked(loadImage).mockReset();
 	vi.mocked(loadImage).mockImplementation(() =>
 		Promise.resolve(
@@ -82,7 +86,9 @@ afterEach(() => {
 	screens.clear();
 
 	// Clean up any remaining Konva stages.
-	[...Konva.stages].forEach((stage) => stage.destroy());
+	[...Konva.stages]
+	.filter((stage) => !stagesBeforeTest.has(stage))
+	.forEach((stage) => stage.destroy());
 
 	document.body.style.cursor = "default";
 	document.body.innerHTML = "";
@@ -170,4 +176,114 @@ describe("initTutorialScene", () => {
 		expect(loadImage).toHaveBeenCalledTimes(2);
 	});
 
+	// Test 6: Asset preload failure.
+	it("returns false when Tutorial assets fail to preload", async () => {
+		const errorSpy = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		vi.mocked(loadImage).mockRejectedValueOnce(
+			new Error("Failed to load image")
+		);
+
+		const loaded = await preloadTutorialAssets();
+
+		expect(loaded).toBe(false);
+		expect(Konva.stages).toHaveLength(0);
+		expect(errorSpy).toHaveBeenCalled();
+	});
+
+	// Test 7: Initialization failure and recovery.
+	it("recovers after a failed image load", async () => {
+		const errorSpy = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		vi.mocked(loadImage).mockRejectedValueOnce(
+			new Error("Failed to load image")
+		);
+
+		const failedScreen = await initTutorialScene(vi.fn());
+
+		expect(failedScreen).toBeUndefined();
+		expect(Konva.stages).toHaveLength(0);
+		expect(errorSpy).toHaveBeenCalled();
+
+		const recoveredScreen = await createTestScreen();
+
+		expect(recoveredScreen).toBeDefined();
+		expect(loadImage).toHaveBeenCalledTimes(3);
+	});
+
+	// Test 8: Scene cleanup.
+	it("destroy removes the stage and resize listener and resets the cursor", async () => {
+		const addSpy = vi.spyOn(window, "addEventListener");
+        const removeSpy = vi.spyOn(window, "removeEventListener");
+        const screen = await createTestScreen();
+
+        const resizeRegistration = addSpy.mock.calls.find(
+            ([event]) => event === "resize"
+        );
+
+        expect(resizeRegistration).toBeDefined();
+		const destroySpy = vi.spyOn(screen.stage, "destroy");
+
+		document.body.style.cursor = "pointer";
+
+		destroyTestScreen(screen);
+
+		expect(destroySpy).toHaveBeenCalledTimes(1);
+		expect(Konva.stages).not.toContain(screen.stage);
+		expect(removeSpy).toHaveBeenCalledWith(
+            "resize",
+            resizeRegistration![1]
+        );
+		expect(document.body.style.cursor).toBe("default");
+	});
+
+	// Test 9: Construction failure.
+	it("cleans up the stage if building the Tutorial fails", async () => {
+		const errorSpy = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+
+		const removeSpy = vi.spyOn(window, "removeEventListener");
+
+		vi.spyOn(buttonModule, "createButton").mockImplementationOnce(() => {
+			throw new Error("Failed to create button");
+		});
+
+		const screen = await initTutorialScene(vi.fn());
+
+		expect(screen).toBeUndefined();
+		expect(Konva.stages).toHaveLength(0);
+
+		expect(removeSpy).toHaveBeenCalledWith(
+			"resize",
+			expect.any(Function)
+		);
+
+		expect(errorSpy).toHaveBeenCalled();
+	});
+
+    it("rescales the Tutorial when the window is resized", async () => {
+        const screen = await createTestScreen();
+
+        Object.defineProperty(window, "innerWidth", {
+            value: 640,
+            configurable: true,
+        });
+
+        Object.defineProperty(window, "innerHeight", {
+            value: 720,
+            configurable: true,
+        });
+
+        window.dispatchEvent(new Event("resize"));
+
+        expect(screen.stage.scaleX()).toBe(0.5);
+        expect(screen.stage.scaleY()).toBe(0.5);
+        expect(screen.stage.width()).toBe(640);
+        expect(screen.stage.height()).toBe(360);
+    });
 });
