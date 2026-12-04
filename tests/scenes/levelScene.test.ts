@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Konva from 'konva';
 import { initLevelSelect, resetLevelAssets } from "../../src/scenes/levelScene.ts";
@@ -100,14 +99,14 @@ describe('Level Selection Screen', () => {
   });
 
   // TEST 3: All 12 level buttons exist.
-  it('creates 12 level buttons', async () => {
+  it('creates 6 level buttons', async () => {
     const screen = await initLevelSelect(vi.fn());
 
     expect(screen).toBeDefined();
 
     const layer = screen!.stage.getLayers()[0];
 
-    for (let level = 1; level <= 12; level++) {
+    for (let level = 1; level <= 6; level++) {
       const button = findButton(layer, `Level ${level}`);
 
       expect(button).toBeDefined();

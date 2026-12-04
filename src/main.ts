@@ -6,9 +6,15 @@ import {
   preloadMiniGameAssets,
 } from "./scenes/miniGameScene";
 import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
+} from "./scenes/miniGameScene.ts";
+import {
+  initLockMiniGame,
+  preloadLockMiniGameAssets,
+} from './scenes/lockMiniGame.ts'
 
 async function main() {
   let currentScreen: { destroy: () => void } | undefined;
+  let activeGame: Game | undefined;
 
   let transitioning = false;
 
@@ -33,6 +39,9 @@ async function main() {
       }
 
       // Switch only after initialization succeeds.
+      activeGame?.destroy();
+      activeGame = undefined;
+
       const previousScreen = currentScreen;
       currentScreen = newScreen;
       previousScreen?.destroy();
@@ -57,7 +66,9 @@ async function showMainMenu() {
           transitioning = true;
 
           try {
+            activeGame?.destroy();
             const game = new Game();
+            activeGame = game;
 
             currentScreen?.destroy();
             currentScreen = undefined;
@@ -106,6 +117,22 @@ async function showMatchingMiniGame() {
     )
   	);
 }
+  async function showLockMiniGame() {
+    await switchTo(
+      preloadLockMiniGameAssets,
+      async () =>
+        initLockMiniGame(
+          () => {
+            // Return to the Mini Games screen when the mini-game is completed.
+            void showMiniGameScreen();
+          },
+          () => {
+            // Return to the Mini Games screen when the mini-game is canceled.
+            void showMiniGameScreen();
+          }
+        )
+    );
+  }
 
 async function showMiniGameScreen() {
     await switchTo(
@@ -127,6 +154,21 @@ async function showMiniGameScreen() {
       )
     );
   }
+
+          if (gameId === 2) {
+            void showLockMiniGame();
+          } else {
+            console.log(`Mini Game ${gameId} selected`);
+          }
+        }
+      )
+    );
+  }
+
+  window.addEventListener('beforeunload', () => {
+    activeGame?.destroy();
+    activeGame = undefined;
+  });
 
   await showMainMenu();
 }

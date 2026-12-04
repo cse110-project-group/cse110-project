@@ -1,0 +1,11 @@
+{
+  "levelId": 1,
+  "spawnPoint": { "x": 120, "y": 580 },
+  "platforms": [
+    { "upperLeft": { "x": 0, "y": 630 }, "width": 1920, "height": 90 }
+  ],
+  "walls": [],
+  "slopes": [],
+  "spikes": [],
+  "actions": []
+}

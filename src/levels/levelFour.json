@@ -1,0 +1,66 @@
+
+{
+  "levelId": 4,
+  "spawnPoint": {
+    "x": 90,
+    "y": 540
+  },
+  "walls": [
+    {
+      "upperLeft": { "x": 930, "y": 270 },
+      "width": 30,
+      "height": 420
+    }
+  ],
+  "platforms": [
+    {
+      "upperLeft": { "x": 30, "y": 600 },
+      "width": 180,
+      "height": 90
+    },
+    {
+      "upperLeft": { "x": 1560, "y": 630 },
+      "width": 360,
+      "height": 60
+    }
+  ],
+  "slopes": [
+    {
+      "startPoint": { "x": 240, "y": 420 },
+      "xComponent": 60,
+      "yComponent": 150
+    },
+    {
+      "startPoint": { "x": 420, "y": 210 },
+      "xComponent": 60,
+      "yComponent": 150
+    },
+    {
+      "startPoint": { "x": 630, "y": 480 },
+      "xComponent": 60,
+      "yComponent": 150
+    },
+    {
+      "startPoint": { "x": 780, "y": 240 },
+      "xComponent": 60,
+      "yComponent": 150
+    },
+    {
+      "startPoint": { "x": 1110, "y": 360 },
+      "xComponent": 180,
+      "yComponent": 60
+    },
+    {
+      "startPoint": { "x": 1350, "y": 420 },
+      "xComponent": 60,
+      "yComponent": 150
+    }
+  ],
+  "spikes": [
+    {
+      "upperLeft": { "x": 930, "y": 240 },
+      "width": 30
+    }
+  ],
+  "actions": ["SIN", "COS"]
+}

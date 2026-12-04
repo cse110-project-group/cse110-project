@@ -120,9 +120,8 @@ describe("Mini Games Selection Screen", () => {
   it("creates both Mini Game buttons", async () => {
     const screen = await createTestScreen();
     const layer = screen.stage.getLayers()[0];
-
     expect(findButton(layer, "Matching Game")).toBeDefined();
-    expect(findButton(layer, "Mini Game 2")).toBeDefined();
+    expect(findButton(layer, "Combination Lock")).toBeDefined();
   });
 
   // TEST 4: Mini Game 1 invokes the correct callback.
@@ -149,7 +148,7 @@ describe("Mini Games Selection Screen", () => {
     );
 
     const layer = screen.stage.getLayers()[0];
-    findButton(layer, "Mini Game 2").fire("click");
+    findButton(layer, "Combination Lock").fire("click");
 
     expect(onSelectMiniGame).toHaveBeenCalledTimes(1);
     expect(onSelectMiniGame).toHaveBeenCalledWith(2);
