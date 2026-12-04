@@ -141,12 +141,14 @@ export default class Game {
 		}
 
 		this.actionText = new kv.Text({
-			x: 15,
-			y: 15,
+			x: this.player.getSprite().x() - 100,
+			y: this.player.getSprite().y() - 80,
+			width: 200,
 			text: this.actionManager.getCurrentAction(),
-			fontSize: 50,
+			fontSize: 30,
 			fontFamily: 'Arial',
-			fill: 'green'
+			fill: "rgba(255, 255, 255, 0.5)",
+			align: "center"
 		});
 		this.gameLayer.add(this.actionText);
 		window.addEventListener('resize', this.handleResize);
@@ -221,7 +223,18 @@ export default class Game {
 			}
 		}
 
-		this.actionText.setAttr("text", this.actionManager.getCurrentAction());
+		this.actionText.setAttrs({
+			x: this.player.getSprite().x() - 100,
+			y: this.player.getSprite().y() - 80,
+			"text": this.actionManager.getCurrentAction(),
+			"opacity": 1.0
+		});
+
+		if(this.actionManager.getCurrentAction() == ActionType.NONE){
+			this.actionText.setAttrs({
+				"opacity": 0.0,
+			});
+		}
 
 		this.rafId = requestAnimationFrame(this.gameLoop);
 	}
