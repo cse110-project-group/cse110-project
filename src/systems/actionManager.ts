@@ -58,7 +58,9 @@ export default class ActionManager {
      * @param action - The incoming action.
      */
     public switchAction(action: ActionType){
-        if(this.currentAction == action) this.currentAction = undefined;
+        if(this.currentAction == action){
+            this.clearCurrentSelections();
+        }
         else{
             this.clearCurrentSelections();
             this.currentAction = action;
@@ -281,7 +283,20 @@ export default class ActionManager {
 
     /** Helper to clear all slope selections.  */
     private clearSlopes(){
-        this.selectedSlopes.forEach((s) => s.model.unglow());
+        this.selectedSlopes.forEach((s) => {
+            s.model.unglow();
+            let indicators = s.model.getSprite().getChildren(function(node){
+                return node.getClassName() === 'Group';
+            }) as kv.Group[];
+            indicators.forEach((g) => {
+                g.getChildren(function(node){
+                    return node.getClassName() === 'Group';
+                }).forEach((c) => {c.setAttrs({"opacity": 0.0})});
+            });
+            console.log(s.model.getSprite().getChildren(function(node){
+                return node.getClassName() === 'Group';
+            }));
+        });
         this.selectedSlopes = [];
     }
 
@@ -323,6 +338,14 @@ export default class ActionManager {
                               Math.min(0, slopes[i].width), 
                               Math.max(0, slopes[i].width))
                 && this.inRange(position[1] - slopes[i].y, 
+                                Math.min(0, slopes[i].height), 
+                                Math.max(0, slopes[i].height)))) continue;
+            }
+            if(this.getSlopeTypes(this.currentAction)[1] && slopes[i].stabilized){
+                if(!(this.inRange(position[0] - slopes[i].x, 
+                              Math.min(0, slopes[i].width), 
+                              Math.max(0, slopes[i].width))
+                || this.inRange(position[1] - slopes[i].y, 
                                 Math.min(0, slopes[i].height), 
                                 Math.max(0, slopes[i].height)))) continue;
             }
@@ -547,9 +570,12 @@ export default class ActionManager {
         if(this.prevSlope != undefined){
             this.prevSlope.model.unglow();
             if(this.prevEndpoint != undefined){
-                this.prevSlope.model.getSprite().getChildren(function(node){
+                let indicators = this.prevSlope.model.getSprite().getChildren(function(node){
                     return node.getClassName() === 'Group';
-                })[this.prevEndpoint].setAttrs({"opacity": 0.0});
+                }) as kv.Group[];
+                indicators[this.prevEndpoint].getChildren(function(node){
+                    return node.getClassName() === 'Group';
+                }).forEach((c) => {c.setAttrs({"opacity": 0.0})});
             }
         } 
         
