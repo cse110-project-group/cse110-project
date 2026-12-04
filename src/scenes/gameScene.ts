@@ -156,7 +156,8 @@ export function loadLevel(
 		gameLayer.add(actionObject.getSprite());
 	}
 
-	player.controller.setSpawn(level.spawnPoint.x, level.spawnPoint.y);
+	player.controller.setSpawn(level.spawnPoint.x * Game.GRID_UNIT, 
+								level.spawnPoint.y * Game.GRID_UNIT);
 	player.controller.respawn();
 
 	player.getSprite().moveToTop();

@@ -135,7 +135,7 @@ export class LockGameQuestionSource implements QuestionSource {
 
         switch (answerStr) {
             case "x = n\\pi":
-                return [toLockPosition(0), toLockPosition(180)]; // [0, 6]
+                return [toLockPosition(0), toLockPosition(180)]; // [12, 6]
 
             case "x = \\frac{\\pi}{2} + n\\pi":
                 return [toLockPosition(90), toLockPosition(270)]; // [3, 9]

@@ -1,6 +1,6 @@
 {
   "levelId": 2,
-  "spawnPoint": { "x": 120, "y": 580 },
+  "spawnPoint": { "x": 4, "y": 19 },
   "platforms": [
     { "upperLeft": { "x": 0, "y": 21 }, "width": 57, "height": 3 }
   ],
