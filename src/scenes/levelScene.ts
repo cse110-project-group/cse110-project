@@ -75,10 +75,9 @@ export async function initLevelSelect(
         align: "center",
         fontSize: 60,
         fontStyle: "bold",
-        stroke: "white",
         fill: "black",
-        shadowBlur: 20,
-        shadowColor: "black"
+        shadowBlur: 10,
+        shadowColor: "white"
       })
     );
 

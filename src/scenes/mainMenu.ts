@@ -89,6 +89,8 @@ export async function init(
        fontSize: 40,
        fontStyle: "bold",
        fill: "black",
+       shadowBlur: 10,
+       shadowColor: "white"
      })
    );
 
