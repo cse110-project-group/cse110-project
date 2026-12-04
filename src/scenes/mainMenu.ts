@@ -59,6 +59,7 @@ export async function init(
   onStart: () => void,
   onLevels: () => void,
   onMiniGames: () => void,
+  onTutorial: () => void,
 ): Promise<MainMenu | undefined> {
   let bgImg: HTMLImageElement;
   let playImg: HTMLImageElement;
@@ -104,6 +105,7 @@ export async function init(
       { label: "Start Game", onClick: onStart },
       { label: "Levels", onClick: onLevels },
       { label: "Mini Games", onClick: onMiniGames },
+      { label: "Tutorial", onClick: onTutorial },
     ];
 
     buttons.forEach(({ label, onClick }, i) => {
