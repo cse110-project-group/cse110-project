@@ -84,7 +84,7 @@ export async function init(
      new Konva.Text({
        text: "Trig Temple Rush",
        x: WIDTH / 2 - 190 - 180,
-       y: 200,
+       y: 180,
        width: 360,
        align: "center",
        fontSize: 40,
