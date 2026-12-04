@@ -6,6 +6,7 @@ import {
   preloadMiniGameAssets,
 } from './scenes/miniGameScene';
 import { initMatchingMiniGame } from './scenes/matchingGameScene.ts';
+
 import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
@@ -258,7 +259,6 @@ async function showMiniGameScreen() {
         () => {
           void showMainMenu();
         },
-
         (gameId) => {
           if (gameId === 1) {
             void showMatchingMiniGame();
@@ -269,12 +269,6 @@ async function showMiniGameScreen() {
               `Mini Game ${gameId} selected`
             );
           }
-          if (gameId==1) {
-            void showMatchingMiniGame();
-          } else {
-            console.log(`Mini game ${gameId} selected`)
-          }
-          console.log(`Mini Game ${gameId} selected`);
         }
       )
     );
