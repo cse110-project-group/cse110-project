@@ -23,7 +23,7 @@ const TRANSITION_MS = 700;
 type CardState = 'default' | 'selected' | 'matched' | 'wrong';
 
 const CARD_FILL: Record<CardState, string> = {
-	default: 'rgba(170, 147, 98, 0.92)',
+	default: 'rgba(116, 83, 47, 0.92)',
 	selected: '#3182ce',
 	matched: '#2f855a',
 	wrong: '#c53030',
@@ -212,7 +212,7 @@ export function initMatchingMiniGame(
 
 			group.on('mouseenter', () => {
 				if (cardStates.get(card.id) === 'default') {
-					rect.fill('#9c8145');
+					rect.fill('#a7884c');
 					layer.batchDraw();
 				}
 				document.body.style.cursor = 'pointer';

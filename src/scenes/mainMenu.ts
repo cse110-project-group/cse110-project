@@ -97,8 +97,8 @@ export async function init(
 
     const btnW = 50 * 5;
     const btnH = 15 * 5;
-    const startY = 315;
-    const gap = 105;
+    const startY = 280;
+    const gap = 90;
 
     const buttons = [
       { label: "Start Game", onClick: onStart },

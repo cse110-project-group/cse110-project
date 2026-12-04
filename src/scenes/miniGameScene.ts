@@ -101,8 +101,8 @@ export async function initMiniGameScene(
   const btnW = 50 * 5;
   const btnH = 15 * 5;
   const buttonX = WIDTH / 2 - 190;
-  const startY = 315;
-  const gap = 105;
+  const startY = 330;
+  const gap = 90;
 
 
  miniGames.forEach((game, index) => {
@@ -127,7 +127,7 @@ export async function initMiniGameScene(
      image: buttonImg,
      label: "Back",
      x: 450,
-     y: 520,
+     y: startY + miniGames.length * gap,
      width: 220,
      height: 75,
      onClick: onBack,
