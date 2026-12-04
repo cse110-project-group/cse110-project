@@ -312,8 +312,8 @@ export default class ActionManager {
             // If the current action does not act on stabilized slopes, continue.
             if(!this.getSlopeTypes(this.currentAction)[0]
                 && !slopes[i].stabilized) continue;
-            if(!this.getSlopeTypes(this.currentAction)[0]
-                && !slopes[i].stabilized) continue;
+            if(!this.getSlopeTypes(this.currentAction)[1]
+                && slopes[i].stabilized) continue;
             if(this.getSlopeTypes(this.currentAction)[0] && !slopes[i].stabilized){
                 if(!(this.inRange(position[0] - slopes[i].x, 
                               Math.min(0, slopes[i].width), 

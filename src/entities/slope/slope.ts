@@ -108,6 +108,7 @@ export default class Slope {
             console.log("stabilized");
         }
         else{
+            this.zero = false;
             this.stabilized = false;
             this.model.slopeStrokeColor = "#ff7575";
             this.AABB = {x: -1, y: -1, width: -1, height: -1};

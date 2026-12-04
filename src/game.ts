@@ -64,80 +64,6 @@ export default class Game {
 		const unit = Game.GRID_UNIT; // 30
 		const snap = (val: number) => Math.floor(val / unit) * unit;
 
-		const gridWidth = snap(this.stage.width());
-		const centerX = snap(this.stage.width() / 2);
-		const floorTop = snap(this.stage.height() - 90);
-
-		
-
-		const floor = new kv.Rect({
-			x: 0,
-			y: this.stage.height() - 100,
-			width: this.stage.width(),
-			height: 100,
-			fill: '#555',
-			name: 'solid'
-		});
-		this.gameLayer.add(floor);
-
-		const platforms = [
-			{ x: centerX + 90, rise: 120 },
-			{ x: centerX + 300, rise: 210 },
-			{ x: centerX + 90, rise: 330 },
-			{ x: centerX - 240, rise: 120 },
-			{ x: centerX - 450, rise: 210 },
-		];
-
-		const tempLevel1: Level = {
-			levelId: 1,
-			spawnPoint: { x: this.stage.width() / 2, y: this.stage.height() / 2 },
-			platforms: [
-				{
-					upperLeft: { x: 0, y: floorTop },
-					width: gridWidth,
-					height: 120
-				},
-				// Temporary test platforms, placed relative to the screen center and
-				// the floor's top. Each step rises 120px (under JUMP_HEIGHT) so every
-				// one is reachable, and none overlap the player's spawn point.
-				...platforms.map(({ x, rise }) => ({
-					upperLeft: { x, y: floorTop - rise },
-					width: 150,
-					height: 30
-				}))
-			],
-			walls: [],
-			slopes: [
-					{startPoint: {x: 1380, y: 360}, xComponent: 300, yComponent: -90},
-					{startPoint: {x: 1080, y: 450}, xComponent: 300, yComponent: -90},
-					{startPoint: {x: 120, y: 540}, xComponent: 300, yComponent: 0}
-			],
-			spikes: [],
-			actions: [ActionType.COS, ActionType.SIN, ActionType.ADD]
-		};
-
-		const tempLevel2: Level = {
-			levelId: 2,
-			spawnPoint: { x: 100, y: floorTop - 120 },
-			platforms: [
-				{
-					upperLeft: { x: 0, y: floorTop },
-					width: gridWidth,
-					height: 120
-				},
-				{ upperLeft: { x: 210, y: floorTop - 90 }, width: 180, height: 30 },
-				{ upperLeft: { x: 450, y: floorTop - 210 }, width: 180, height: 30 },
-				{ upperLeft: { x: 720, y: floorTop - 150 }, width: 180, height: 30 },
-				{ upperLeft: { x: 990, y: floorTop - 240 }, width: 180, height: 30 },
-			],
-			walls: [],
-			slopes: [],
-			spikes: [],
-			actions: []
-		};
-		
-		// END TEST PLATFORMS
-
 		const parser = new LevelParser();
 		const rawLevelModules = import.meta.glob('./levels/*.json', {
 			eager: true,
@@ -153,22 +79,8 @@ export default class Game {
 			this.input, this.stage.width() / 2, this.stage.height() / 2
 		);
 
-		// SLOPES AND ACTIONS TEST
-		// let cosAction = new Action(this.input, this.actionManager, ActionType.COS, this.stage.width() / 2 - 150, this.stage.height() - 50);
-		// let sinAction = new Action(this.input, this.actionManager, ActionType.SIN, this.stage.width() / 2 + 150, this.stage.height() - 50);
-		// this.gameLayer.add(cosAction.getSprite());
-		// this.gameLayer.add(sinAction.getSprite());
-
-		// let slope1 = new Slope(this.input, 1080, 510, 300, -90);
-		// let slope2 = new Slope(this.input, 120, 540, 300, 0);
-		// this.slopeArray = [slope1, slope2];
-		// this.gameLayer.add(slope1.getSprite());
-		// this.gameLayer.add(slope2.getSprite());
-		// SLOPES AND ACTIONS TEST END
-
 		this.gameLayer.add(this.player.getSprite());
 
-		this.levels = [tempLevel1, tempLevel2];
 
 		if (this.levels.length > 0) {
 			[this.slopeArray, this.actionManager] =
