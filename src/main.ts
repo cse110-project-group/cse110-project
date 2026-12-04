@@ -4,12 +4,7 @@ import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
 import {
   initMiniGameScene,
   preloadMiniGameAssets,
-<<<<<<< HEAD
 } from "./scenes/miniGameScene.ts";
-=======
-} from "./scenes/miniGameScene";
-import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
->>>>>>> f81051f (fixed issues)
 import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
