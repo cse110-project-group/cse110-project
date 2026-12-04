@@ -218,4 +218,32 @@ describe("init", () => {
 
     menu!.destroy();
   });
+
+  it("calls onTutorial when Tutorial is clicked", async () => {
+    const onStart = vi.fn();
+    const onLevels = vi.fn();
+    const onMiniGames = vi.fn();
+    const onTutorial = vi.fn();
+
+    const menu = await init(
+      onStart,
+      onLevels,
+      onMiniGames,
+      onTutorial
+    );
+
+    expect(menu).toBeDefined();
+
+    const layer = menu!.stage.getLayers()[0];
+    const tutorialButton = findButton(layer, "Tutorial");
+
+    tutorialButton.fire("click");
+
+    expect(onTutorial).toHaveBeenCalledTimes(1);
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onLevels).not.toHaveBeenCalled();
+    expect(onMiniGames).not.toHaveBeenCalled();
+
+    menu!.destroy();
+  });
 });
