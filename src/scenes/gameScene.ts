@@ -10,6 +10,14 @@ import { loadCachedImage } from '../systems/imageCache.ts';
 
 const LEVEL_BG = '/assets/bg_level.png';
 
+export function unloadLevel(gameLayer: kv.Layer): void {
+	gameLayer.find('.solid').forEach((node) => node.destroy());
+	gameLayer.find('.slope').forEach((node) => node.destroy());
+	gameLayer.find('.spikes').forEach((node) => node.destroy());
+	gameLayer.find('.action').forEach((node) => node.destroy());
+	gameLayer.find('.bg').forEach((node) => node.destroy());
+}
+
 export function loadLevel(
 	level: Level,
 	gameLayer: kv.Layer,
@@ -25,16 +33,15 @@ export function loadLevel(
 
 	if (gameLayer.find('.bg').length === 0) {
 		const addBackground = (bg: kv.Shape) => {
-			if (gameLayer.find('.bg').length > 0) return;
+			if (gameLayer.find('.bg').length > 0 || !gameLayer.getStage()) {
+				bg.destroy();
+				return;
+			}
 			gameLayer.add(bg);
 			bg.moveToBottom();
-			gameLayer.batchDraw();
 
 			const resizeBg = () => {
-				if (!bg.getStage()) {
-					window.removeEventListener('resize', resizeBg);
-					return;
-				}
+				if (!bg.getStage()) return;
 				const scaleX = gameLayer.scaleX() || 1;
 				const scaleY = gameLayer.scaleY() || 1;
 				bg.x(-gameLayer.x() / scaleX);
@@ -43,6 +50,10 @@ export function loadLevel(
 				bg.height(window.innerHeight / scaleY);
 				gameLayer.batchDraw();
 			};
+
+			bg.on('destroy', () => {
+				window.removeEventListener('resize', resizeBg);
+			});
 
 			resizeBg();
 			window.addEventListener('resize', resizeBg);
