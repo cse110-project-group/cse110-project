@@ -36,28 +36,22 @@ export interface MatchingMiniGameHandle {
 
 /**
  * Initializes the equivalent-cards matching mini-game on `#container`.
- * The player pairs each trig expression with its exact value.
+ * The player pairs each trig expression with its exact value (4 pairs per round).
  *
- * @param onComplete - Called when the player exits after matching every pair in
- * the current round. The caller is responsible for the scene transition.
- * @param onCancel - Optional callback fired when the player exits before
- * finishing the current round.
+ * @param onComplete - Fired once every pair has been matched.
+ * @param onCancel - Optional callback fired when the player exits the mini-game.
  * @param difficulty - Difficulty passed to {@link MatchingGameQuestionSource}.
- * @param onRoundComplete - Optional callback fired when all pairs in a round
- * are matched; receives the number of valid two-card guesses in that round.
  */
 export function initMatchingMiniGame(
 	onComplete: () => void,
 	onCancel?: () => void,
-	difficulty: 'easy' | 'medium' | 'hard' = 'easy',
-	onRoundComplete?: (attempts: number) => void
+	difficulty: 'easy' | 'medium' | 'hard' = 'easy'
 ): MatchingMiniGameHandle {
 	const source = new MatchingGameQuestionSource();
-	let round: Round;
+	let round = new Round(buildPairs(source, difficulty, PAIR_COUNT));
 	let hasCompleted = false;
 
 	let pairsFound = 0;
-	let attempts = 0;
 	let isTransitioning = false;
 	let isDestroyed = false;
 	let transitionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -66,16 +60,16 @@ export function initMatchingMiniGame(
 	const cardStates = new Map<number, CardState>();
 
 	const { stage, layer, resize } = createStage();
-	const { setProgress, setStatus } = createHeader(layer);
+	const { setProgress, setStatus } = createHeader(layer, PAIR_COUNT);
 
 
 	const background = new Konva.Rect({
-		x: 0,
-		y: 0,
-		width: WIDTH,
-		height: HEIGHT,
-		fill: '#1a202c',
-		listening: false,
+  		x: 0,
+  		y: 0,
+  		width: WIDTH,
+  		height: HEIGHT,
+  		fill: '#1a202c',
+  		listening: false,
 	});
 	layer.add(background);
 	background.moveToBottom();
@@ -85,6 +79,7 @@ export function initMatchingMiniGame(
 	
 	/**
 	 * Records a card's visual state and recolors its face to match.
+	 *
 	 * @param cardId - The id of the card to update.
 	 * @param state - The new {@link CardState}.
 	 */
@@ -111,11 +106,6 @@ export function initMatchingMiniGame(
 
 		const result = round.pick(cardId);
 
-		// Count each completed two-card guess (correct or incorrect).
-		if (result.kind === 'match' || result.kind === 'mismatch') {
-			attempts += 1;
-		}
-
 		switch (result.kind) {
 			case 'ignored':
 				return;
@@ -128,7 +118,7 @@ export function initMatchingMiniGame(
 				setCardState(result.a.id, 'matched');
 				setCardState(result.b.id, 'matched');
 				pairsFound += 1;
-				setProgress(pairsFound, round.cards.length / 2);
+				setProgress(pairsFound, PAIR_COUNT);
 
 				if (round.isComplete()) {
 					hasCompleted = true;
@@ -166,8 +156,6 @@ export function initMatchingMiniGame(
 		if (transitionTimer !== undefined) clearTimeout(transitionTimer);
 		round = new Round(buildPairs(source, difficulty, PAIR_COUNT));
 		pairsFound = 0;
-		attempts = 0;
-		hasCompleted = false;
 		isTransitioning = false;
 
 		cardsGroup.destroyChildren();
@@ -245,13 +233,18 @@ export function initMatchingMiniGame(
 	}
 
 	if (onCancel) {
-		createButton(layer, (WIDTH / 2) - 190, BUTTON_Y, 'Exit', '#c53030', () => {
+		createButton(layer, (WIDTH/2)-190 , BUTTON_Y, 'Exit', '#c53030', () => {
+			destroy();
 			if (hasCompleted) {
 				onComplete();
 			} else onCancel();
 		});
 	}
 
+	/**
+	 * Tears down the scene: clears timers, removes the resize listener, resets
+	 * the cursor and destroys the stage. Safe to call more than once.
+	 */
 	function destroy() {
 		if (isDestroyed) return;
 		isDestroyed = true;
@@ -259,7 +252,6 @@ export function initMatchingMiniGame(
 		window.removeEventListener('resize', resize);
 		document.body.style.cursor = 'default';
 		stage.destroy();
-		//imageObj.onload = null;
 	}
 
 	startRound();
@@ -303,10 +295,11 @@ function createStage() {
  * status line.
  *
  * @param layer - The layer to draw the header on.
- * @returns `setProgress` to update the pairs-found counter to change the 
- * status line's text and color. Callers must redraw the layer afterward.
+ * @param totalPairs - Total pairs in a round, shown in the progress counter.
+ * @returns `setProgress` to update the pairs-found counter and `setStatus` to
+ * change the status line's text and color. Callers must redraw the layer afterward.
  */
-function createHeader(layer: Konva.Layer) {
+function createHeader(layer: Konva.Layer, totalPairs: number) {
 	layer.add(
 		new Konva.Rect({
 			x: 160, y: 25, width: WIDTH - 320, height: 180,

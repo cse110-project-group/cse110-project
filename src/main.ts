@@ -200,24 +200,6 @@ async function showMatchingMiniGame() {
             returnToMiniGames();
           },
           'easy',
-          (attempts) => {
-            // Called when all four pairs are matched.
-            // Queue saves so multiple rounds do not
-            // overwrite each other through concurrent writes.
-            pendingSave = pendingSave.then(async () => {
-              try {
-                await recordMinigame(
-                  'matching-game',
-                  attempts
-                );
-              } catch (error) {
-                console.error(
-                  'Failed to save Matching Game progress:',
-                  error
-                );
-              }
-            });
-          }
         )
     );
 }
@@ -276,6 +258,7 @@ async function showMiniGameScreen() {
         () => {
           void showMainMenu();
         },
+
         (gameId) => {
           if (gameId === 1) {
             void showMatchingMiniGame();
@@ -286,6 +269,12 @@ async function showMiniGameScreen() {
               `Mini Game ${gameId} selected`
             );
           }
+          if (gameId==1) {
+            void showMatchingMiniGame();
+          } else {
+            console.log(`Mini game ${gameId} selected`)
+          }
+          console.log(`Mini Game ${gameId} selected`);
         }
       )
     );
