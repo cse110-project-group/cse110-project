@@ -140,8 +140,9 @@ async function showMainMenu() {
           // Open Mini Games.
           void showMiniGameScreen();
         },
+
         () => {
-          // Open Tutorial.
+          // Open the Tutorial screen.
           void showTutorialScreen();
         }
       )
