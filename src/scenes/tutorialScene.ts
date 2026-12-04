@@ -77,8 +77,13 @@ function addTutorialSection(
 			x: x + 24,
 			y: y + 54,
 			width: sectionWidth - 48,
+<<<<<<< HEAD
 			fontSize: contentFontSize,
             lineHeight: contentLineHeight,
+=======
+			fontSize: 20,
+			lineHeight: 1.3,
+>>>>>>> 6d0f22c (removed unneccsary stage.layer and duplicate code for x and buttonX from mainMenu and edited fontsize in tutorialScene)
 			fill: "#493725",
 			listening: false,
 		})
@@ -100,9 +105,11 @@ export async function initTutorialScene(
 		return undefined;
 	}
 
-	const { stage, layer, destroy } = createScene();
+	let scene: ReturnType<typeof createScene> | undefined;
 
-	try {
+    try {
+        scene = createScene();
+        const { stage, layer, destroy } = scene;
 		// Add the existing game background.
 		layer.add(
 			new Konva.Image({
@@ -236,7 +243,7 @@ export async function initTutorialScene(
 			destroy,
 		};
 	} catch (err) {
-		destroy();
+		scene?.destroy();
 		console.error("Failed to build Tutorial screen:", err);
 		return undefined;
 	}
