@@ -127,9 +127,12 @@ export default class Game {
         this.gameLayer = new kv.Layer();
         this.stage.add(this.gameLayer);
 
+		let gridLayer = new kv.Layer();
+		gridLayer.listening(false);
+
 		for(let gridX = 0; gridX < Math.floor(window.innerWidth / Game.GRID_UNIT); ++gridX){
 			let xCoord = gridX * Game.GRID_UNIT
-			this.gameLayer.add(new kv.Line({
+			gridLayer.add(new kv.Line({
 				points: [xCoord, 0, xCoord, window.innerHeight],
 				stroke: "rgba(255, 255, 255, 0.05)",
 				strokeWidth: 2
@@ -138,12 +141,14 @@ export default class Game {
 	
 		for(let gridY = 0; gridY < Math.floor(window.innerHeight / Game.GRID_UNIT); ++gridY){
 			let yCoord = gridY * Game.GRID_UNIT
-			this.gameLayer.add(new kv.Line({
+			gridLayer.add(new kv.Line({
 				points: [0, yCoord, window.innerWidth, yCoord],
 				stroke: "rgba(255, 255, 255, 0.05)",
 				strokeWidth: 2
 			}));
 		}
+
+		this.stage.add(gridLayer);
 
         // Initialize input and player.
         this.input = new Input(this.stage.container());
@@ -235,9 +240,19 @@ export default class Game {
                 this.slopeArray = slopes;
                 this.actionManager = manager;
 
-                this.actionText.text(
-                    this.actionManager.getCurrentAction()
-                );
+                this.actionText.setAttrs({
+					x: this.player.getSprite().x() - 100,
+					y: this.player.getSprite().y() - 80,
+					"text": this.actionManager.getCurrentAction(),
+					"opacity": 1.0
+				});
+
+				if(this.actionManager.getCurrentAction() == ActionType.NONE){
+					this.actionText.setAttrs({
+						"opacity": 0.0,
+					});
+        		}
+				this.actionText.moveToTop();
 
                 this.gameLayer.batchDraw();
             } else {
