@@ -78,12 +78,17 @@ function addTutorialSection(
 			y: y + 54,
 			width: sectionWidth - 48,
 <<<<<<< HEAD
+<<<<<<< HEAD
 			fontSize: contentFontSize,
             lineHeight: contentLineHeight,
 =======
 			fontSize: 20,
 			lineHeight: 1.3,
 >>>>>>> 6d0f22c (removed unneccsary stage.layer and duplicate code for x and buttonX from mainMenu and edited fontsize in tutorialScene)
+=======
+			fontSize: contentFontSize,
+            lineHeight: contentLineHeight,
+>>>>>>> a88e3ce (Add ADD and MULT ability instructions to tutorial)
 			fill: "#493725",
 			listening: false,
 		})
@@ -242,7 +247,8 @@ export async function initTutorialScene(
 			stage,
 			destroy,
 		};
-	} catch (err) {
+	} 
+    catch (err) {
 		scene?.destroy();
 		console.error("Failed to build Tutorial screen:", err);
 		return undefined;
