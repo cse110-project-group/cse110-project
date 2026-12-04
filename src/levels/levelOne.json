@@ -1,6 +1,6 @@
 {
   "levelId": 1,
-  "spawnPoint": { "x": 4, "y": 19 },
+  "spawnPoint": { "x": 4, "y": 20 },
   "platforms": [
     { "upperLeft": { "x": 20, "y": 21 }, "width": 37, "height": 4 },
     { "upperLeft": { "x": 0, "y": 24 }, "width": 57, "height": 8 },
@@ -9,8 +9,8 @@
   "walls": [],
   "slopes": [],
   "spikes": [{
-      "upperLeft": { "x": 36, "y": 20 },
-      "width": 15
+      "upperLeft": { "x": 35, "y": 20 },
+      "width": 16
     }],
   "actions": []
 }

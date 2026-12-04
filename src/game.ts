@@ -88,6 +88,24 @@ export default class Game {
 		this.gameLayer = new kv.Layer();
 		this.stage.add(this.gameLayer);
 
+		for(let gridX = 0; gridX < Math.floor(window.innerWidth / Game.GRID_UNIT); ++gridX){
+			let xCoord = gridX * Game.GRID_UNIT
+			this.gameLayer.add(new kv.Line({
+				points: [xCoord, 0, xCoord, window.innerHeight],
+				stroke: "rgba(255, 255, 255, 0.05)",
+				strokeWidth: 2
+			}));
+		}
+	
+		for(let gridY = 0; gridY < Math.floor(window.innerHeight / Game.GRID_UNIT); ++gridY){
+			let yCoord = gridY * Game.GRID_UNIT
+			this.gameLayer.add(new kv.Line({
+				points: [0, yCoord, window.innerWidth, yCoord],
+				stroke: "rgba(255, 255, 255, 0.05)",
+				strokeWidth: 2
+			}));
+		}
+
 		// below are the test platforms so u can test movement, delete when we have levels
 		// START TEST PLATFORMS
 		
