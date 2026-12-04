@@ -41,7 +41,8 @@ function formatLatexForCanvas(latex: string): string {
 }
 
 /**
- * Initializes the 4-digit clock-dial Combination Lock mini-game on `#container`.
+ * Initializes the 4-digit unit-circle Combination Lock mini-game on `#container`.
+ * Uses standard unit-circle orientation: 0 (0°) at 3 o'clock, increasing counterclockwise by 30° per step.
  * Requires solving {@link TARGET_STREAK} locks in a row; any wrong 4-digit entry resets the streak to 0.
  *
  * @param onComplete - Callback fired once the player solves 5 combinations in a row.
@@ -128,11 +129,9 @@ export function initLockMiniGame(
 			let cropHeight = bgImg.height;
 
 			if (imgRatio < targetRatio) {
-				// Image is taller than 16:9 (e.g., 4:3) -> slice top and bottom evenly
 				cropHeight = bgImg.width / targetRatio;
 				cropY = (bgImg.height - cropHeight) / 2;
 			} else if (imgRatio > targetRatio) {
-				// Image is wider than 16:9 -> slice left and right evenly
 				cropWidth = bgImg.height * targetRatio;
 				cropX = (bgImg.width - cropWidth) / 2;
 			}
@@ -166,7 +165,7 @@ export function initLockMiniGame(
 			x: 160,
 			y: 16,
 			width: WIDTH - 320,
-			height: 150,
+			height: 130,
 			cornerRadius: 12,
 			fill: 'rgba(26, 32, 44, 0.85)',
 			stroke: '#d69e2e',
@@ -177,7 +176,7 @@ export function initLockMiniGame(
 	layer.add(
 		new Konva.Text({
 			x: 0,
-			y: 28,
+			y: 26,
 			width: WIDTH,
 			align: 'center',
 			text: 'SOLVE 5 IN A ROW TO UNLOCK',
@@ -189,7 +188,7 @@ export function initLockMiniGame(
 
 	const streakText = new Konva.Text({
 		x: 0,
-		y: 62,
+		y: 58,
 		width: WIDTH,
 		align: 'center',
 		text: `Streak: 0 / ${TARGET_STREAK} in a Row`,
@@ -201,7 +200,7 @@ export function initLockMiniGame(
 
 	const equationText = new Konva.Text({
 		x: 180,
-		y: 94,
+		y: 88,
 		width: WIDTH - 360,
 		align: 'center',
 		text: '',
@@ -213,10 +212,10 @@ export function initLockMiniGame(
 
 	const statusText = new Konva.Text({
 		x: 0,
-		y: 136,
+		y: 122,
 		width: WIDTH,
 		align: 'center',
-		text: 'Select 4 positions on the dial in order (12 = 0°, 30° per step clockwise).',
+		text: '',
 		fontSize: 18,
 		fill: '#e2e8f0',
 	});
@@ -267,18 +266,17 @@ export function initLockMiniGame(
 
 	function loadNextQuestion() {
 		const question = source.getQuestion(difficulty);
-		targetCode = question.lockNumbers;
+		// Map 12 -> 0 (3 o'clock = 0°) while keeping 1..11 -> 1..11 (30°..330° CCW)
+		targetCode = question.lockNumbers.map((clockNum) => clockNum % 12);
 		enteredCode = [];
 		isTransitioning = false;
 		equationText.text(`Equation: ${formatLatexForCanvas(question.prompt)}`);
-		statusText.text(
-			'Select 4 positions on the dial in order (12 = 0°, 30° per step clockwise).'
-		);
+		statusText.text('');
 		statusText.fill('#e2e8f0');
 		refreshSlots();
 	}
 
-	// 4. Circular 12-position dial aligned over the stone wheel medallions
+	// 4. Circular 12-position unit-circle dial aligned over the stone wheel medallions
 	const dialCenterX = 777;
 	const dialCenterY = 425;
 	const dialRadius = 192;
@@ -307,10 +305,10 @@ export function initLockMiniGame(
 		})
 	);
 
-	function handleDialClick(clockNum: number) {
+	function handleDialClick(stepNum: number) {
 		if (isTransitioning || enteredCode.length >= 4) return;
 
-		enteredCode.push(clockNum);
+		enteredCode.push(stepNum);
 		refreshSlots();
 
 		if (enteredCode.length === 4) {
@@ -353,9 +351,7 @@ export function initLockMiniGame(
 					enteredCode = [];
 					isTransitioning = false;
 					refreshSlots();
-					statusText.text(
-						'Select 4 positions on the dial in order (12 = 0°, 30° per step clockwise).'
-					);
+					statusText.text('');
 					statusText.fill('#e2e8f0');
 					layer.batchDraw();
 				}, 900);
@@ -363,8 +359,9 @@ export function initLockMiniGame(
 		}
 	}
 
-	for (let num = 1; num <= 12; num++) {
-		const angleRad = ((num - 3) * (2 * Math.PI)) / 12;
+	// Place steps 0–11 starting at 3 o'clock (0°) and moving counterclockwise
+	for (let step = 0; step < 12; step++) {
+		const angleRad = -(step * (2 * Math.PI)) / 12;
 		const px = dialCenterX + dialRadius * Math.cos(angleRad);
 		const py = dialCenterY + dialRadius * Math.sin(angleRad);
 
@@ -382,7 +379,7 @@ export function initLockMiniGame(
 			y: -10,
 			width: 48,
 			align: 'center',
-			text: String(num),
+			text: String(step),
 			fontSize: 20,
 			fontStyle: 'bold',
 			fill: '#ffffff',
@@ -400,12 +397,12 @@ export function initLockMiniGame(
 			document.body.style.cursor = 'default';
 			layer.batchDraw();
 		});
-		nodeGroup.on('click tap', () => handleDialClick(num));
+		nodeGroup.on('click tap', () => handleDialClick(step));
 
 		layer.add(nodeGroup);
 
 		// Degree label inside the inner stone groove (white on dark fallback, black when image loads)
-		const deg = (num % 12) * 30;
+		const deg = step * 30;
 		const labelRadius = dialRadius - 52;
 		const lx = dialCenterX + labelRadius * Math.cos(angleRad);
 		const ly = dialCenterY + labelRadius * Math.sin(angleRad);
@@ -466,9 +463,7 @@ export function initLockMiniGame(
 		if (isTransitioning) return;
 		enteredCode = [];
 		refreshSlots();
-		statusText.text(
-			'Select 4 positions on the dial in order (12 = 0°, 30° per step clockwise).'
-		);
+		statusText.text('');
 		statusText.fill('#e2e8f0');
 		layer.batchDraw();
 	});
