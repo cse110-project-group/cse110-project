@@ -266,6 +266,7 @@ describe("initTutorialScene", () => {
 		expect(errorSpy).toHaveBeenCalled();
 	});
 
+    // Test 10: Window resizing.
     it("rescales the Tutorial when the window is resized", async () => {
         const screen = await createTestScreen();
 
