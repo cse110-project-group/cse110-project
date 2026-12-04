@@ -292,8 +292,8 @@ function createStage() {
  * status line.
  *
  * @param layer - The layer to draw the header on.
- * @returns `setProgress` to update the pairs-found counter and `setStatus` to
- * change the status line's text and color. Callers must redraw the layer afterward.
+ * @returns `setProgress` to update the pairs-found counter to change the 
+ * status line's text and color. Callers must redraw the layer afterward.
  */
 function createHeader(layer: Konva.Layer) {
 	layer.add(
