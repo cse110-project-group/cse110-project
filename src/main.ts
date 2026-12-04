@@ -1,4 +1,3 @@
-
 import Game from './game.ts';
 import { init, preloadMainMenuAssets } from './scenes/mainMenu.ts';
 import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts';
@@ -11,6 +10,10 @@ import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
 } from './scenes/lockMiniGame.ts';
+import {
+  initTutorialScene,
+  preloadTutorialAssets,
+} from './scenes/tutorialScene';
 import { getSaveManager } from './save/saveSession';
 
 async function main() {
@@ -135,6 +138,11 @@ async function main() {
         () => {
           // Open Mini Games.
           void showMiniGameScreen();
+        },
+
+        () => {
+          // Open the Tutorial screen.
+          void showTutorialScreen();
         }
       )
     );
@@ -287,7 +295,20 @@ async function main() {
       )
     );
   }
-
+  
+  /**
+   * Display the Tutorial screen.
+   */
+  async function showTutorialScreen() {
+    await switchTo(
+      preloadTutorialAssets,
+      () => initTutorialScene(() => {
+        // Return to the Main Menu when Back is clicked.
+        void showMainMenu();
+      })
+    );
+  }
+  
   // Clean up gameplay when leaving the page.
   window.addEventListener('beforeunload', () => {
     activeGame?.destroy();
