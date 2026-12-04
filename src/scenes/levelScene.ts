@@ -1,7 +1,9 @@
+
 import Konva from "konva";
 import { loadCachedImage, resetImageCache } from "../systems/imageCache";
 import { createButton } from "../UI/createButton";
 import { createScene, WIDTH, HEIGHT } from "./sceneUtils";
+import type { SaveState } from "../save/saveState";
 
 export const TOTAL_LEVELS = 6;
 
@@ -36,9 +38,17 @@ export interface LevelSelect {
   destroy: () => void;
 }
 
-// Creates the level selection screen.
+/**
+ * Creates the level selection screen.
+ *
+ * onBack: Returns to the main menu.
+ * onSelectLevel: Starts the selected unlocked level.
+ * progress: Saved completed and unlocked levels.
+ */
 export async function initLevelSelect(
-  onBack: () => void
+  onBack: () => void,
+  onSelectLevel?: (levelId: number) => void,
+  progress?: Pick<SaveState, "unlockedLevelIds" | "completedLevelIds">
 ): Promise<LevelSelect | undefined> {
   let bgImg: HTMLImageElement;
   let buttonImg: HTMLImageElement;
@@ -51,6 +61,16 @@ export async function initLevelSelect(
     console.error(err);
     return undefined;
   }
+
+  // Read saved player progress.
+  // Level 1 is the default unlocked level for a new game.
+  const unlockedLevels = new Set(
+    progress?.unlockedLevelIds ?? ["1"]
+  );
+
+  const completedLevels = new Set(
+    progress?.completedLevelIds ?? []
+  );
 
   // Create the Stage and Layer.
   const { stage, layer: levelLayer, destroy } = createScene();
@@ -93,7 +113,7 @@ export async function initLevelSelect(
     const startX = WIDTH / 2 - ((columns - 1) * gapX) / 2;
     const startY = 330;
 
-    // Create the level buttons in a 4x3 grid.
+    // Create the level buttons in a 2x3 grid.
     for (let level = 1; level <= TOTAL_LEVELS; level++) {
       const index = level - 1;
 
@@ -103,19 +123,41 @@ export async function initLevelSelect(
       const x = startX + col * gapX;
       const y = startY + row * gapY;
 
+      // Check saved player progress.
+      const levelId = String(level);
+
+      const isUnlocked = unlockedLevels.has(levelId);
+      const isCompleted = completedLevels.has(levelId);
+
+      // Use the normal image for unlocked levels
+      // and the locked image for unavailable levels.
       const levelButton = createButton({
-        image: Locked_LevelImg,
-        label: `Level ${level}`,
+        image: isUnlocked ? buttonImg : Locked_LevelImg,
+
+        label: isCompleted
+          ? `Level ${level} ✓`
+          : `Level ${level}`,
+
         x,
         y,
         width: btnW,
         height: btnH,
         labelPosition: "above",
         labelBackground: true,
-        onClick: () => {},
+
+        onClick: () => {
+          // Only allow unlocked levels to be selected.
+          if (isUnlocked && onSelectLevel) {
+            onSelectLevel(level);
+          }
+        },
       });
 
-      levelButton.listening(false);
+      // Disable interaction with locked levels.
+      // Also disable selection until a launch callback is provided.
+      levelButton.listening(
+        isUnlocked && onSelectLevel !== undefined
+      );
 
       levelLayer.add(levelButton);
     }
@@ -149,8 +191,7 @@ export async function preloadLevelAssets(): Promise<boolean> {
   try {
     await loadLevelAssets();
     return true;
-  } 
-  catch (err) {
+  } catch (err) {
     console.error(err);
     return false;
   }

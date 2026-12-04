@@ -43,17 +43,21 @@ export interface MatchingMiniGameHandle {
  * @param onCancel - Optional callback fired when the player exits before
  * finishing the current round.
  * @param difficulty - Difficulty passed to {@link MatchingGameQuestionSource}.
+ * @param onRoundComplete - Optional callback fired when all pairs in a round
+ * are matched; receives the number of valid two-card guesses in that round.
  */
 export function initMatchingMiniGame(
 	onComplete: () => void,
 	onCancel?: () => void,
-	difficulty: 'easy' | 'medium' | 'hard' = 'easy'
+	difficulty: 'easy' | 'medium' | 'hard' = 'easy',
+	onRoundComplete?: (attempts: number) => void
 ): MatchingMiniGameHandle {
 	const source = new MatchingGameQuestionSource();
 	let round: Round;
 	let hasCompleted = false;
 
 	let pairsFound = 0;
+	let attempts = 0;
 	let isTransitioning = false;
 	let isDestroyed = false;
 	let transitionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -107,6 +111,11 @@ export function initMatchingMiniGame(
 
 		const result = round.pick(cardId);
 
+		// Count each completed two-card guess (correct or incorrect).
+		if (result.kind === 'match' || result.kind === 'mismatch') {
+			attempts += 1;
+		}
+
 		switch (result.kind) {
 			case 'ignored':
 				return;
@@ -157,6 +166,7 @@ export function initMatchingMiniGame(
 		if (transitionTimer !== undefined) clearTimeout(transitionTimer);
 		round = new Round(buildPairs(source, difficulty, PAIR_COUNT));
 		pairsFound = 0;
+		attempts = 0;
 		hasCompleted = false;
 		isTransitioning = false;
 
