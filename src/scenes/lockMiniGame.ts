@@ -116,49 +116,6 @@ export function initLockMiniGame(
 	);
 	layer.add(bgFallbackGroup);
 
-	// loadCachedImage(BG_IMAGE_PATH)
-	// 	.then((bgImg) => {
-	// 		if (isDestroyed) return;
-
-	// 		const targetRatio = WIDTH / HEIGHT; // 16:9
-	// 		const imgRatio = bgImg.width / bgImg.height;
-
-	// 		let cropX = 0;
-	// 		let cropY = 0;
-	// 		let cropWidth = bgImg.width;
-	// 		let cropHeight = bgImg.height;
-
-	// 		if (imgRatio < targetRatio) {
-	// 			cropHeight = bgImg.width / targetRatio;
-	// 			cropY = (bgImg.height - cropHeight) / 2;
-	// 		} else if (imgRatio > targetRatio) {
-	// 			cropWidth = bgImg.height * targetRatio;
-	// 			cropX = (bgImg.width - cropWidth) / 2;
-	// 		}
-
-	// 		const bgNode = new Konva.Image({
-	// 			x: 0,
-	// 			y: 0,
-	// 			width: WIDTH,
-	// 			height: HEIGHT,
-	// 			image: bgImg,
-	// 			crop: {
-	// 				x: cropX,
-	// 				y: cropY,
-	// 				width: cropWidth,
-	// 				height: cropHeight,
-	// 			},
-	// 		});
-	// 		layer.add(bgNode);
-	// 		bgNode.moveToBottom();
-	// 		bgFallbackGroup.destroy();
-	// 		degreeLabels.forEach((label) => label.fill('#000000'));
-	// 		layer.batchDraw();
-	// 	})
-	// 	.catch((err) => {
-	// 		console.error('Failed to load lock background:', err);
-	// 	});
-
 	// 2. Top Header Banner
 	const streakText = new Konva.Text({
 		x: 0,
