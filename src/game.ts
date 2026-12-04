@@ -8,7 +8,7 @@ import Slope from './entities/slope/slope.ts';
 import { checkLevelClear } from './systems/collision.ts';
 import type { Level } from './levels/level.ts';
 import { LevelParser } from './levels/levelParser.ts';
-import { loadLevel } from './scenes/gameScene.ts';
+import { loadLevel, unloadLevel } from './scenes/gameScene.ts';
 
 /**
  * Top-level game object. Creates the Konva stage, owns the shared
@@ -226,5 +226,10 @@ export default class Game {
 	public start() {
 		this.lastTime = performance.now();
 		requestAnimationFrame(this.gameLoop);
+	}
+
+	public destroy(): void {
+		unloadLevel(this.gameLayer);
+		this.stage.destroy();
 	}
 }

@@ -9,8 +9,15 @@ import ActionManager from '../systems/actionManager.ts';
 import { loadCachedImage } from '../systems/imageCache.ts';
 
 const LEVEL_BG = '/assets/bg_level.png';
+const bgResizeHandlers = new WeakMap<kv.Layer, () => void>();
 
 export function unloadLevel(gameLayer: kv.Layer): void {
+	const resizeBg = bgResizeHandlers.get(gameLayer);
+	if (resizeBg) {
+		window.removeEventListener('resize', resizeBg);
+		bgResizeHandlers.delete(gameLayer);
+	}
+
 	gameLayer.find('.solid').forEach((node) => node.destroy());
 	gameLayer.find('.slope').forEach((node) => node.destroy());
 	gameLayer.find('.spikes').forEach((node) => node.destroy());
@@ -51,10 +58,7 @@ export function loadLevel(
 				gameLayer.batchDraw();
 			};
 
-			bg.on('destroy', () => {
-				window.removeEventListener('resize', resizeBg);
-			});
-
+			bgResizeHandlers.set(gameLayer, resizeBg);
 			resizeBg();
 			window.addEventListener('resize', resizeBg);
 		};
