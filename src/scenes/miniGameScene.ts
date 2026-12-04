@@ -77,7 +77,7 @@ export async function initMiniGameScene(
 // Add the title.
  layer.add(
    new Konva.Text({
-     text: "MINI GAMES",
+     text: "Mini Games",
      x: WIDTH / 2 - 190 - 180,
      y: 200,
      width: 360,

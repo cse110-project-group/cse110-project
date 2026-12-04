@@ -122,7 +122,7 @@ export function initLockMiniGame(
 		y: 50,
 		width: WIDTH,
 		align: 'center',
-		text: `STREAK: 0 / ${TARGET_STREAK}`,
+		text: `PROGRESS: 0 / ${TARGET_STREAK}`,
 		fontSize: 50,
 		fontStyle: 'bold',
 		fill: '#63b3ed',
