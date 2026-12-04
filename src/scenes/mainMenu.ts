@@ -78,16 +78,29 @@ export async function init(
       new Konva.Image({ image: bgImg, width: WIDTH, height: HEIGHT })
     );
 
+    // Add the title.
+   menuLayer.add(
+     new Konva.Text({
+       text: "Trig Temple Rush",
+       x: WIDTH / 2 - 190 - 180,
+       y: 200,
+       width: 360,
+       align: "center",
+       fontSize: 40,
+       fontStyle: "bold",
+       fill: "black",
+     })
+   );
+
     const btnW = 50 * 5;
     const btnH = 15 * 5;
     const buttonX = WIDTH / 2 - 190;
-    const startY = 260;
-    const gap = 100;
+    const startY = 315;
+    const gap = 125;
 
     const buttons = [
       { label: "Start Game", onClick: onStart },
       { label: "Levels", onClick: onLevels },
-      { label: "Options", onClick: () => console.log("Options clicked") },
       { label: "Mini Games", onClick: onMiniGames },
     ];
 

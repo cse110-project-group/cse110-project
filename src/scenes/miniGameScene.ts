@@ -78,11 +78,11 @@ export async function initMiniGameScene(
  layer.add(
    new Konva.Text({
      text: "MINI GAMES",
-     x: 0,
-     y: 65,
-     width: WIDTH,
+     x: WIDTH / 2 - 190 - 180,
+     y: 170,
+     width: 360,
      align: "center",
-     fontSize: 56,
+     fontSize: 40,
      fontStyle: "bold",
      fill: "orange",
    })
@@ -92,7 +92,7 @@ export async function initMiniGameScene(
  // Create the two Mini Game buttons.
  const miniGames = [
    { id: 1, label: "Mini Game 1" },
-   { id: 2, label: "Mini Game 2" },
+   { id: 2, label: "Combination Lock" },
  ];
 
 
@@ -100,7 +100,7 @@ export async function initMiniGameScene(
  const btnH = 75;
  const buttonX = WIDTH / 2 - 190;
  const startY = 270;
- const gap = 100;
+ const gap = 125;
 
 
  miniGames.forEach((game, index) => {
@@ -124,8 +124,8 @@ export async function initMiniGameScene(
    createButton({
      image: buttonImg,
      label: "Back",
-     x: WIDTH / 2,
-     y: 580,
+     x: 450,
+     y: 520,
      width: 220,
      height: 75,
      onClick: onBack,
@@ -137,7 +137,7 @@ export async function initMiniGameScene(
    stage,
    destroy,
  };
- 
+
 }
 
 // Preload assets before transitioning to this screen.

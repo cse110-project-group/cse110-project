@@ -6,6 +6,24 @@ import type { Level } from '../levels/level.ts';
 import Slope from '../entities/slope/slope.ts';
 import Action from '../entities/action/action.ts';
 import ActionManager from '../systems/actionManager.ts';
+import { loadCachedImage } from '../systems/imageCache.ts';
+
+const LEVEL_BG = '/assets/bg_level.png';
+const bgResizeHandlers = new WeakMap<kv.Layer, () => void>();
+
+export function unloadLevel(gameLayer: kv.Layer): void {
+	const resizeBg = bgResizeHandlers.get(gameLayer);
+	if (resizeBg) {
+		window.removeEventListener('resize', resizeBg);
+		bgResizeHandlers.delete(gameLayer);
+	}
+
+	gameLayer.find('.solid').forEach((node) => node.destroy());
+	gameLayer.find('.slope').forEach((node) => node.destroy());
+	gameLayer.find('.spikes').forEach((node) => node.destroy());
+	gameLayer.find('.action').forEach((node) => node.destroy());
+	gameLayer.find('.bg').forEach((node) => node.destroy());
+}
 
 export function loadLevel(
 	level: Level,
@@ -19,6 +37,58 @@ export function loadLevel(
 
 	const stageWidth = gameLayer.getStage()?.width() ?? 1280;
 	const stageHeight = gameLayer.getStage()?.height() ?? 720;
+
+	if (gameLayer.find('.bg').length === 0) {
+		const addBackground = (bg: kv.Shape) => {
+			if (gameLayer.find('.bg').length > 0 || !gameLayer.getStage()) {
+				bg.destroy();
+				return;
+			}
+			gameLayer.add(bg);
+			bg.moveToBottom();
+
+			const resizeBg = () => {
+				if (!bg.getStage()) return;
+				const scaleX = gameLayer.scaleX() || 1;
+				const scaleY = gameLayer.scaleY() || 1;
+				bg.x(-gameLayer.x() / scaleX);
+				bg.y(-gameLayer.y() / scaleY);
+				bg.width(window.innerWidth / scaleX);
+				bg.height(window.innerHeight / scaleY);
+				gameLayer.batchDraw();
+			};
+
+			bgResizeHandlers.set(gameLayer, resizeBg);
+			resizeBg();
+			window.addEventListener('resize', resizeBg);
+		};
+
+		loadCachedImage(LEVEL_BG)
+			.then((bgImg) => {
+				addBackground(new kv.Rect({
+					x: 0,
+					y: 0,
+					width: window.innerWidth,
+					height: window.innerHeight,
+					fillPatternImage: bgImg,
+					fillPatternRepeat: 'repeat',
+					listening: false,
+					name: 'bg'
+				}));
+			})
+			.catch((err) => {
+				console.error('Failed to load level background:', err);
+				addBackground(new kv.Rect({
+					x: 0,
+					y: 0,
+					width: window.innerWidth,
+					height: window.innerHeight,
+					fill: '#312d2d',
+					listening: false,
+					name: 'bg'
+				}));
+			});
+	}
 
 	const actionSeparation: number = 300;
 	const actionYOffset: number = 50;
@@ -44,7 +114,7 @@ export function loadLevel(
 		width: stageWidth,
 		height: spikeHeight,
 		fill: '#c53030',
-		name: 'spikes'
+		name: 'spikes bottom-spikes'
 	}));
 
 	for (const rect of [...level.platforms, ...level.walls]) {
@@ -64,20 +134,20 @@ export function loadLevel(
 	}
 
 	for (const row of level.spikes) {
-		const spikes = new SpikesModel(row.upperLeft.x, 
-									   row.upperLeft.y, 
+		const spikes = new SpikesModel(row.upperLeft.x,
+									   row.upperLeft.y,
 									   row.width);
 		gameLayer.add(spikes.getSprite());
 	}
 
 	const actionCount = level.actions.length;
 	for (let a = 0; a < actionCount; ++a){
-		let x = a * actionSeparation - 
+		let x = a * actionSeparation -
 				Math.max(0, actionCount / 2.0 - 0.5) * actionSeparation;
-		let actionObject = new Action(player.controller.getInput(), 
-									  actionManager, 
-									  level.actions[a], 
-									  stageWidth / 2 + x, 
+		let actionObject = new Action(player.controller.getInput(),
+									  actionManager,
+									  level.actions[a],
+									  stageWidth / 2 + x,
 									  stageHeight - actionYOffset);
 		gameLayer.add(actionObject.getSprite());
 	}
