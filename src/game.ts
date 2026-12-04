@@ -8,7 +8,7 @@ import Slope from './entities/slope/slope.ts';
 import { checkLevelClear } from './systems/collision.ts';
 import type { Level } from './levels/level.ts';
 import { LevelParser } from './levels/levelParser.ts';
-import { loadLevel } from './scenes/gameScene.ts';
+import { loadLevel, unloadLevel } from './scenes/gameScene.ts';
 
 /**
  * Top-level game object. Creates the Konva stage, owns the shared
@@ -41,8 +41,38 @@ export default class Game {
 	/** Timestamp of the previous frame, in milliseconds. */
 	private lastTime = 0;
 	private hasLoggedEmptyLevels = false;
+	private rafId: number | null = null;
+	private isDestroyed = false;
 
 	slopeArray: Slope[] = [];
+
+	private handleResize = () => {
+		const width = window.innerWidth;
+		const height = window.innerHeight;
+		this.stage.width(width);
+		this.stage.height(height);
+
+		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
+		if (bottomSpikes) {
+			bottomSpikes.y(height - 30);
+			bottomSpikes.width(width);
+		}
+
+		const actions = this.gameLayer.find('.action');
+		const actionSeparation = 300;
+		const actionYOffset = 50;
+		actions.forEach((actionNode, index) => {
+			const offsetX =
+				index * actionSeparation -
+				Math.max(0, actions.length / 2.0 - 0.5) * actionSeparation;
+			actionNode.position({
+				x: width / 2 + offsetX,
+				y: height - actionYOffset,
+			});
+		});
+
+		this.gameLayer.batchDraw();
+	};
 
 	/** Builds the stage and layer and places the player at the center. */
 	constructor() {
@@ -167,6 +197,7 @@ export default class Game {
 					loadLevel(this.levels[this.currentLevelIndex],
 							  this.gameLayer, this.player);
 		}
+		window.addEventListener('resize', this.handleResize);
 
 		this.gameLayer.draw();
 	}
@@ -180,6 +211,8 @@ export default class Game {
 	 * @param time - High-resolution timestamp from `requestAnimationFrame`.
 	 */
 	private gameLoop = (time: number) => {
+		if (this.isDestroyed) return;
+
 		const deltaTime = Math.min(
 			Game.MAX_DELTA_TIME,
 			Math.max(0, (time - this.lastTime) / 1000)
@@ -197,7 +230,7 @@ export default class Game {
 				console.error('No valid levels available.');
 				this.hasLoggedEmptyLevels = true;
 			}
-			requestAnimationFrame(this.gameLoop);
+			this.rafId = requestAnimationFrame(this.gameLoop);
 			return;
 		}
 
@@ -212,19 +245,34 @@ export default class Game {
 						loadLevel(this.levels[this.currentLevelIndex],
 								  this.gameLayer, this.player);
 			} else {
+				this.destroy();
 				window.location.reload();
 				return;
 			}
 		}
 
-		requestAnimationFrame(this.gameLoop);
+		this.rafId = requestAnimationFrame(this.gameLoop);
 	}
 
 	public getPlayer() { return this.player; }
 
 	/** Starts the game loop. Call once after constructing the game. */
 	public start() {
+		if (this.isDestroyed || this.rafId !== null) return;
 		this.lastTime = performance.now();
-		requestAnimationFrame(this.gameLoop);
+		this.rafId = requestAnimationFrame(this.gameLoop);
+	}
+
+	public destroy(): void {
+		if (this.isDestroyed) return;
+		this.isDestroyed = true;
+		if (this.rafId !== null) {
+			cancelAnimationFrame(this.rafId);
+			this.rafId = null;
+		}
+		window.removeEventListener('resize', this.handleResize);
+		this.input.destroy();
+		unloadLevel(this.gameLayer);
+		this.stage.destroy();
 	}
 }
