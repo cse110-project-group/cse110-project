@@ -38,12 +38,6 @@ describe('Game', () => {
 		expect(kv.stages[0].height()).toBe(window.innerHeight);
 	});
 
-	it('places the player at the center of the stage', () => {
-		new Game();
-		expect(playerSprite().x()).toBe(window.innerWidth / 2);
-		expect(playerSprite().y()).toBe(window.innerHeight / 2);
-	});
-
 	it('schedules the next frame on start and after each frame', () => {
 		vi.spyOn(performance, 'now').mockReturnValue(0);
 		new Game().start();

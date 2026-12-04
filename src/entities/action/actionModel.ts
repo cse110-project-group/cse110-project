@@ -22,13 +22,13 @@ export default class ActionModel {
 
     /**
      * Creates a button that corresponds to the specified action type.
-     * 
+     *
      * @param manager - Shared manager between all actions.
      * @param type - The type of the action (i.e. how it will modify a slope),
      * typed using the ActionType enum.
-     * @param x - X position of the action button's upper left corner, 
+     * @param x - X position of the action button's upper left corner,
      * in pixels.
-     * @param y - Y position of the action button's upper left corner, 
+     * @param y - Y position of the action button's upper left corner,
      * in pixels.
      */
     constructor(manager: ActionManager, type: ActionType, x: number, y: number) {
@@ -41,6 +41,8 @@ export default class ActionModel {
             height: ActionModel.BUTTON_HEIGHT,
             onClick: () => {manager.switchAction(type)}
         });
+
+		this.sprite.name('action');
 
         loadCachedImage('/assets/button.png')
             .then((loadedImg) => {

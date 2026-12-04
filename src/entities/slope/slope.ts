@@ -1,6 +1,8 @@
 import SlopeModel from './slopeModel.ts';
 import SlopeController from './slopeController.ts';
 import { BoundingBox } from '../../systems/collision.ts';
+import Game from '../../game.ts';
+import { vecNorm } from '../../systems/linearAlgebra.ts';
 
 /**
  * The slope entity. Wires a {@link SlopeModel} (what is drawn) to a
@@ -16,11 +18,14 @@ export default class Slope {
     controller: SlopeController;
 
     public stabilized: boolean = false;
+    public zero: boolean = false;
 
     x: number;
     y: number;
     width: number;
     height: number;
+
+    originalParams: [number, number, number, number];
 
     /** BoundingBox for when the slope becomes stabilized (e.g. becomes a 
      * platform using COS). */
@@ -37,9 +42,15 @@ export default class Slope {
     constructor(x: number, y: number, 
                 width: number, height: number) {
 
-        if (width == 0 && height == 0){
-            throw new Error("Width and height of a slope cannot both be 0.");
-        }
+        if(x % Game.GRID_UNIT != 0) throw new Error(
+            "Invalid x, should be an integer multiple of grid unit length. (Maybe calculation error?)");
+        if(y % Game.GRID_UNIT != 0) throw new Error(
+            "Invalid y, should be an integer multiple of grid unit length. (Maybe calculation error?)");
+
+        if(width % Game.GRID_UNIT != 0) throw new Error(
+            "Invalid width, should be an integer multiple of grid unit length. (Maybe calculation error?)");
+        if(height % Game.GRID_UNIT != 0) throw new Error(
+            "Invalid height, should be an integer multiple of grid unit length. (Maybe calculation error?)");
 
         this.model = new SlopeModel(x, y, width, height);
         this.controller = new SlopeController(this.model);
@@ -55,6 +66,8 @@ export default class Slope {
         this.y = y;
         this.width = width;
         this.height = height;
+
+        this.originalParams = [x, y, width, height];
     }
 
     /** Returns the slope's Konva shape, ready to add to a layer. */
@@ -90,7 +103,16 @@ export default class Slope {
             this.height = height === undefined ? this.height : height;
         }
 
-        if(this.width == 0 || this.height == 0) this.stabilize();
+        if(this.width == 0 || this.height == 0){
+            this.stabilize();
+            console.log("stabilized");
+        }
+        else{
+            this.zero = false;
+            this.stabilized = false;
+            this.model.slopeStrokeColor = "#ff7575";
+            this.AABB = {x: -1, y: -1, width: -1, height: -1};
+        }
 
         this.model.updateSprite(this.x, this.y, this.width, this.height);
         
@@ -98,9 +120,8 @@ export default class Slope {
 
     /** Helper to determine how the slope should be stabilized. */
     private stabilize(){
-        if (this.width == 0 && this.height == 0){
-            throw new Error("Width and height of a slope cannot both be 0.");
-        }
+        if(this.width == 0 && this.height == 0) this.zero = true;
+        else this.zero = false;
 
         this.AABB = createAABB(this.x, this.y, this.width, this.height);
 
@@ -108,7 +129,12 @@ export default class Slope {
         this.model.slopeStrokeColor = "#A0A0A0";
     }
 
-    
+    public revert(){
+        this.updateParams(this.originalParams[0],
+                          this.originalParams[1],
+                          this.originalParams[2],
+                          this.originalParams[3]);
+    }
 
     /** Getter for the endpoint specified during initialization.*/
     public getAnchorEndpoint(): number[]{
@@ -123,11 +149,14 @@ export default class Slope {
     public getLineBox(): BoundingBox{
         return this.AABB;
     }
+
+    public getLength(): number{
+        return vecNorm([this.width, this.height]);
+    }
 }
 /** Helper to create a BoundingBox that corresponds to the slope line. */
 export function createAABB(x: number, y: number, width: number, height: number): BoundingBox{
-        if(width != 0 && height != 0) throw new Error("One of width or height must be 0.");
-        if(width == 0 && height == 0) throw new Error("Only one of width or height can be 0.");
+        if(width != 0 && height != 0) throw new Error("At least one of width or height must be 0.");
         
         let AABB;
         if(width == 0){

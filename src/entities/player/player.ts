@@ -43,4 +43,16 @@ export default class Player {
 	public update(deltaTime: number, obstacles: kv.Node[] = [], slopes: Slope[] = []) {
 		this.controller.update(deltaTime, obstacles, slopes);
 	}
+
+	public justRespawned(){
+		return this.controller.respawned;
+	}
+
+	public setRespawned(respawn: boolean){
+		this.controller.respawned = respawn;
+	}
+
+	public respawn(){
+		this.controller.respawn();
+	}
 }
