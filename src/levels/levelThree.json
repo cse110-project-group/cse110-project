@@ -16,5 +16,5 @@
     { "startPoint": { "x": 1050, "y": 390 }, "xComponent": 180, "yComponent": 60 }
   ],
   "spikes": [],
-  "actions": ["SIN", "COS", "ADD"]
+  "actions": ["SIN", "COS"]
 }

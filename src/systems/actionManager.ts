@@ -293,9 +293,6 @@ export default class ActionManager {
                     return node.getClassName() === 'Group';
                 }).forEach((c) => {c.setAttrs({"opacity": 0.0})});
             });
-            console.log(s.model.getSprite().getChildren(function(node){
-                return node.getClassName() === 'Group';
-            }));
         });
         this.selectedSlopes = [];
     }
@@ -342,12 +339,16 @@ export default class ActionManager {
                                 Math.max(0, slopes[i].height)))) continue;
             }
             if(this.getSlopeTypes(this.currentAction)[1] && slopes[i].stabilized){
-                if(!(this.inRange(position[0] - slopes[i].x, 
-                              Math.min(0, slopes[i].width), 
-                              Math.max(0, slopes[i].width))
-                || this.inRange(position[1] - slopes[i].y, 
+                if(slopes[i].width == 0){
+                    if(!this.inRange(position[1] - slopes[i].y, 
                                 Math.min(0, slopes[i].height), 
-                                Math.max(0, slopes[i].height)))) continue;
+                                Math.max(0, slopes[i].height))) continue;
+                }
+                else if(slopes[i].height == 0){
+                    if(!this.inRange(position[0] - slopes[i].x, 
+                              Math.min(0, slopes[i].width), 
+                              Math.max(0, slopes[i].width))) continue;
+                }
             }
 
             let dir = slopes[i].getDirection();
