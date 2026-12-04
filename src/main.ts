@@ -4,11 +4,9 @@ import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
 import {
   initMiniGameScene,
   preloadMiniGameAssets,
-} from "./scenes/miniGameScene.ts";
-import {
-  initLockMiniGame,
-  preloadLockMiniGameAssets,
-} from './scenes/lockMiniGame.ts'
+} from "./scenes/miniGameScene";
+import { initLockMiniGame,
+         preloadLockMiniGameAssets } from './scenes/lockMiniGame.ts';
 import { initMatchingMiniGame } from "./scenes/matchingGameScene.ts";
 
 async function main() {
@@ -102,6 +100,20 @@ async function showMainMenu() {
     );
   }
 
+async function showMatchingMiniGame() {
+	await switchTo(
+    	async () => true,
+    	async () =>
+      		initMatchingMiniGame(
+        		() => {
+          			void showMiniGameScreen();
+        		},
+        	() => {
+          	void showMiniGameScreen();
+        }
+    )
+  	);
+}
   async function showLockMiniGame() {
     await switchTo(
       preloadLockMiniGameAssets,
@@ -118,20 +130,6 @@ async function showMainMenu() {
         )
     );
   }
-async function showMatchingMiniGame() {
-	await switchTo(
-    	async () => true,
-    	async () =>
-      		initMatchingMiniGame(
-        		() => {
-          			void showMiniGameScreen();
-        		},
-        	() => {
-          	void showMiniGameScreen();
-        }
-    )
-  	);
-}
 
 async function showMiniGameScreen() {
     await switchTo(
@@ -144,15 +142,10 @@ async function showMiniGameScreen() {
         (gameId) => {
           if (gameId==1) {
             void showMatchingMiniGame();
-          } else {
-            console.log(`Mini game ${gameId} selected`)
           }
-          if (gameId === 2) {
+          else if (gameId === 2) {
             void showLockMiniGame();
-          } else {
-            console.log(`Mini Game ${gameId} selected`);
           }
-          console.log(`Mini Game ${gameId} selected`);
         }
       )
     );
