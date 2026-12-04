@@ -58,6 +58,19 @@ export default class Game {
 			bottomSpikes.width(width);
 		}
 
+		const actions = this.gameLayer.find('.action');
+		const actionSeparation = 300;
+		const actionYOffset = 50;
+		actions.forEach((actionNode, index) => {
+			const offsetX =
+				index * actionSeparation -
+				Math.max(0, actions.length / 2.0 - 0.5) * actionSeparation;
+			actionNode.position({
+				x: width / 2 + offsetX,
+				y: height - actionYOffset,
+			});
+		});
+
 		this.gameLayer.batchDraw();
 	};
 
@@ -245,7 +258,7 @@ export default class Game {
 
 	/** Starts the game loop. Call once after constructing the game. */
 	public start() {
-		if (this.isDestroyed) return;
+		if (this.isDestroyed || this.rafId !== null) return;
 		this.lastTime = performance.now();
 		this.rafId = requestAnimationFrame(this.gameLoop);
 	}
