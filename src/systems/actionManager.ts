@@ -557,7 +557,8 @@ export default class ActionManager {
         this.currParams = undefined;
         this.currSelection = SelectionMode.SLOPES;
 
-        
+        this.stabilizeList = [];
+        this.updateList = [];
         if(this.selectedEndpoints.length != 0) this.clearEndpoints();
         if(this.selectedSlopes.length != 0) this.clearSlopes();
         this.currentAction = undefined;
