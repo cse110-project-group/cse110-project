@@ -78,7 +78,7 @@ export default class Game {
 		const snap = (val: number) => Math.floor(val / unit) * unit;
 
 		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
-		
+
         if (bottomSpikes) {
             bottomSpikes.y(height - 30);
             bottomSpikes.width(width);
@@ -120,6 +120,8 @@ export default class Game {
             eager: true,
             import: 'default',
         });
+		
+		window.addEventListener('resize', this.handleResize);
 
         this.levels = Object.entries(rawLevelModules)
             .map(([path, rawData]) => parser.validate(rawData, path))
@@ -176,17 +178,17 @@ export default class Game {
             );
         }
 
-        // Display the currently selected action.
         this.actionText = new kv.Text({
-            x: 15,
-            y: 15,
-            text: this.actionManager.getCurrentAction(),
-            fontSize: 50,
-            fontFamily: 'Arial',
-            fill: 'green',
-        });
-
-        this.gameLayer.add(this.actionText);
+			x: this.player.getSprite().x() - 100,
+			y: this.player.getSprite().y() - 80,
+			width: 200,
+			text: this.actionManager.getCurrentAction(),
+			fontSize: 30,
+			fontFamily: 'Arial',
+			fill: "rgba(255, 255, 255, 0.5)",
+			align: "center"
+		});
+		this.gameLayer.add(this.actionText);
 
 		this.actionText = new kv.Text({
 			x: this.player.getSprite().x() - 100,
