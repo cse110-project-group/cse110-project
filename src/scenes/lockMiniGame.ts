@@ -50,13 +50,14 @@ function formatLatexForCanvas(latex: string): string {
  * @param difficulty - Difficulty passed to {@link LockGameQuestionSource} ('easy' | 'medium' | 'hard').
  */
 export function initLockMiniGame(
-	onComplete: () => void,
+	onComplete: (attempts:number) => void,
 	onCancel?: () => void,
 	difficulty: 'easy' | 'medium' | 'hard' = 'easy'
 ): LockMiniGameHandle {
 	const source = new LockGameQuestionSource();
 
 	let streak = 0;
+	let attempts = 0;
 	let targetCode: number[] = [];
 	let enteredCode: number[] = [];
 	let isTransitioning = false;
@@ -312,6 +313,7 @@ export function initLockMiniGame(
 		refreshSlots();
 
 		if (enteredCode.length === 4) {
+			attempts++;
 			isTransitioning = true;
 			const isMatch = enteredCode.every(
 				(val, idx) => val === targetCode[idx]
@@ -332,7 +334,7 @@ export function initLockMiniGame(
 					if (isDestroyed) return;
 					if (streak >= TARGET_STREAK) {
 						destroy();
-						onComplete();
+						onComplete(attempts);
 					} else {
 						loadNextQuestion();
 					}
