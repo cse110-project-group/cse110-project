@@ -121,6 +121,7 @@ export default class Slope {
     /** Helper to determine how the slope should be stabilized. */
     private stabilize(){
         if(this.width == 0 && this.height == 0) this.zero = true;
+        else this.zero = false;
 
         this.AABB = createAABB(this.x, this.y, this.width, this.height);
 

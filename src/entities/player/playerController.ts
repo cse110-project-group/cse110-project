@@ -167,7 +167,6 @@ export default class PlayerController {
 	 * Respawns player at level spawn after death and sets currSpeed to 0.
 	 */
 	public respawn(){
-		if(this.respawned) return;
 		this.model.getSprite().x(this.spawnX);
 		this.model.getSprite().y(this.spawnY);
 		this.xSpeed = 0;

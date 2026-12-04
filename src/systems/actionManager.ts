@@ -255,6 +255,8 @@ export default class ActionManager {
 
             case SelectionMode.OPERATE:
                 this.operate(this.currentAction, this.selectedSlopes, this.selectedEndpoints);
+
+                this.clearCurrentSelections();
                 this.currSelection = SelectionMode.SLOPES;
                 this.currentAction = undefined;
                 break;
@@ -265,7 +267,9 @@ export default class ActionManager {
     /** Helper to clear all endpoint selections. 
      * MUST BE CALLED BEFORE CLEARSLOPES() */
     private clearEndpoints(){
-        let slope = this.selectedSlopes[0];
+        if(this.currentAction == undefined) 
+            throw new Error("Unknown state, cannot have selected endpoints without action.");
+        let slope = this.selectedSlopes[this.getEndpointSlope(this.currentAction)];
         this.selectedEndpoints.forEach((s) => {
             let indicators = slope.model.getSprite().getChildren(function(node){
                 return node.getClassName() === 'Group';
@@ -516,6 +520,28 @@ export default class ActionManager {
         }  
     }
 
+    private getEndpointSlope(type: ActionType): number{
+        switch (type){
+            case ActionType.COS:
+                return 0;
+                break;
+            case ActionType.SIN:
+                return 0;
+                break;
+            case ActionType.ADD:
+                return 1;
+                break;
+            case ActionType.MULT:
+                return 1;
+                break;
+            case ActionType.NONE:
+                return -1;
+                break;
+            default:
+                throw new Error("Action does not match any valid type (maybe forgot to add?)");
+        }  
+    }
+
     /** Helper to clear all variables related to current selection. */
     public clearCurrentSelections(){
         if(this.prevSlope != undefined){
@@ -530,6 +556,8 @@ export default class ActionManager {
         this.prevPointer = false;
         this.currParams = undefined;
         this.currSelection = SelectionMode.SLOPES;
+
+        
         if(this.selectedEndpoints.length != 0) this.clearEndpoints();
         if(this.selectedSlopes.length != 0) this.clearSlopes();
         this.currentAction = undefined;
