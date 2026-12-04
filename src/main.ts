@@ -4,9 +4,11 @@ import { initLevelSelect, preloadLevelAssets } from './scenes/levelScene.ts'
 import {
   initMiniGameScene,
   preloadMiniGameAssets,
-} from "./scenes/miniGameScene";
-import { initLockMiniGame } from './scenes/lockMiniGame.ts'
-import { loadCachedImage } from './systems/imageCache.ts'
+} from "./scenes/miniGameScene.ts";
+import {
+  initLockMiniGame,
+  preloadLockMiniGameAssets,
+} from './scenes/lockMiniGame.ts'
 
 async function main() {
   let currentScreen: { destroy: () => void } | undefined;
@@ -94,28 +96,20 @@ async function showMainMenu() {
   }
 
   async function showLockMiniGame() {
-	await switchTo(
-		async () => {
-			try {
-				await loadCachedImage('/assets/minigame_comb_lock.png');
-				return true;
-			} catch (err) {
-				console.error('Failed to preload lock mini-game assets:', err);
-				return false;
-			}
-		},
-		async () =>
-			initLockMiniGame(
-				() => {
-					// Return to the Mini Games screen when the mini-game is completed.
-					void showMiniGameScreen();
-				},
-				() => {
-					// Return to the Mini Games screen when the mini-game is canceled.
-					void showMiniGameScreen();
-				}
-			)
-	);
+    await switchTo(
+      preloadLockMiniGameAssets,
+      async () =>
+        initLockMiniGame(
+          () => {
+            // Return to the Mini Games screen when the mini-game is completed.
+            void showMiniGameScreen();
+          },
+          () => {
+            // Return to the Mini Games screen when the mini-game is canceled.
+            void showMiniGameScreen();
+          }
+        )
+    );
   }
 
 async function showMiniGameScreen() {
@@ -127,11 +121,11 @@ async function showMiniGameScreen() {
           void showMainMenu();
         },
         (gameId) => {
-		  if (gameId === 2) {
-			void showLockMiniGame();
-		  } else {
-          	console.log(`Mini Game ${gameId} selected`);
-		  }
+          if (gameId === 2) {
+            void showLockMiniGame();
+          } else {
+            console.log(`Mini Game ${gameId} selected`);
+          }
         }
       )
     );
