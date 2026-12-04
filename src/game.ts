@@ -44,6 +44,12 @@ export default class Game {
 
 	slopeArray: Slope[] = [];
 
+	private handleResize = () => {
+		this.stage.width(window.innerWidth);
+		this.stage.height(window.innerHeight);
+		this.gameLayer.batchDraw();
+	};
+
 	/** Builds the stage and layer and places the player at the center. */
 	constructor() {
 		this.stage = new kv.Stage({
@@ -53,6 +59,7 @@ export default class Game {
 		});
 		this.gameLayer = new kv.Layer();
 		this.stage.add(this.gameLayer);
+		window.addEventListener('resize', this.handleResize);
 
 		// below are the test platforms so u can test movement, delete when we have levels
 		// START TEST PLATFORMS
@@ -229,6 +236,7 @@ export default class Game {
 	}
 
 	public destroy(): void {
+		window.removeEventListener('resize', this.handleResize);
 		unloadLevel(this.gameLayer);
 		this.stage.destroy();
 	}

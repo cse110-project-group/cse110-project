@@ -65,12 +65,13 @@ export function loadLevel(
 
 		loadCachedImage(LEVEL_BG)
 			.then((bgImg) => {
-				addBackground(new kv.Image({
+				addBackground(new kv.Rect({
 					x: 0,
 					y: 0,
 					width: window.innerWidth,
 					height: window.innerHeight,
-					image: bgImg,
+					fillPatternImage: bgImg,
+					fillPatternRepeat: 'repeat',
 					listening: false,
 					name: 'bg'
 				}));
