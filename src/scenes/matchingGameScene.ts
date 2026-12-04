@@ -65,7 +65,7 @@ export function initMatchingMiniGame(
 	const cardStates = new Map<number, CardState>();
 
 	const { stage, layer, resize } = createStage();
-	const { setProgress, setStatus } = createHeader(layer, PAIR_COUNT);
+	const { setProgress, setStatus } = createHeader(layer);
 
 
 	const background = new Konva.Rect({
@@ -84,15 +84,16 @@ export function initMatchingMiniGame(
 
 	const imageObj = new Image();
 		imageObj.onload = () => {
-		layer.batchDraw();
-  		background.fill(null);
-  		background.fillPatternImage(imageObj);
-  		background.fillPatternRepeat('no-repeat');
 
-  		background.fillPatternScale({
-			x: WIDTH / imageObj.width,
-			y: HEIGHT / imageObj.height,
-  		});
+			layer.batchDraw();
+  			background.fill(null);
+  			background.fillPatternImage(imageObj);
+  			background.fillPatternRepeat('no-repeat');
+
+  			background.fillPatternScale({
+				x: WIDTH / imageObj.width,
+				y: HEIGHT / imageObj.height,
+  			});
 	};
 
 	imageObj.src = BG_IMAGE_PATH;
@@ -115,7 +116,6 @@ export function initMatchingMiniGame(
 	);
 	playAgainBtn.visible(false);
 
-playAgainBtn.visible(false);
 	/**
 	 * Handles a click on a card: asks the {@link Round} what the pick did and
 	 * updates colors, status text and progress. Clicks are ignored while a
@@ -141,7 +141,7 @@ playAgainBtn.visible(false);
 				setCardState(result.a.id, 'matched');
 				setCardState(result.b.id, 'matched');
 				pairsFound += 1;
-				setProgress(pairsFound);
+				setProgress(pairsFound, round.cards.length/2);
 
 				if (round.isComplete()) {
 					hasCompleted = true;
@@ -254,7 +254,7 @@ playAgainBtn.visible(false);
 			cardsGroup.add(group);
 		});
 
-	setProgress(0);
+	setProgress(0, round.cards.length/2);
 	setStatus(DEFAULT_STATUS);
 	playAgainBtn.visible(false);
 	document.body.style.cursor = 'default';
@@ -263,7 +263,6 @@ playAgainBtn.visible(false);
 
 	if (onCancel) {
 		createButton(layer, (WIDTH/2)-190 , BUTTON_Y, 'Exit', '#c53030', () => {
-			destroy();
 			if (hasCompleted) {
 				onComplete();
 			} else onCancel();
@@ -274,14 +273,25 @@ playAgainBtn.visible(false);
 	 * Tears down the scene: clears timers, removes the resize listener, resets
 	 * the cursor and destroys the stage. Safe to call more than once.
 	 */
+	// function destroy() {
+	// 	if (isDestroyed) return;
+	// 	isDestroyed = true;
+	// 	if (transitionTimer !== undefined) clearTimeout(transitionTimer);
+	// 	window.removeEventListener('resize', resize);
+	// 	document.body.style.cursor = 'default';
+	// 	stage.destroy();
+	// }
+
 	function destroy() {
-		if (isDestroyed) return;
-		isDestroyed = true;
-		if (transitionTimer !== undefined) clearTimeout(transitionTimer);
-		window.removeEventListener('resize', resize);
-		document.body.style.cursor = 'default';
-		stage.destroy();
-	}
+	console.log('destroy called, isDestroyed =', isDestroyed);
+	if (isDestroyed) return;
+	isDestroyed = true;
+	if (transitionTimer !== undefined) clearTimeout(transitionTimer);
+	window.removeEventListener('resize', resize);
+	document.body.style.cursor = 'default';
+	stage.destroy();
+	console.log('after stage.destroy, still registered:', Konva.stages.includes(stage));
+}
 
 	startRound();
 	resize();
@@ -328,7 +338,7 @@ function createStage() {
  * @returns `setProgress` to update the pairs-found counter and `setStatus` to
  * change the status line's text and color. Callers must redraw the layer afterward.
  */
-function createHeader(layer: Konva.Layer, totalPairs: number) {
+function createHeader(layer: Konva.Layer) {
 	layer.add(
 		new Konva.Rect({
 			x: 160, y: 16, width: WIDTH - 320, height: 180,
@@ -346,13 +356,13 @@ function createHeader(layer: Konva.Layer, totalPairs: number) {
 	layer.add(
 		new Konva.Text({
 			x: 200, y: 68, width: WIDTH - 400, align: 'center',
-			text: 'Click two cards to match them. Match each trig expression with its exact value. Find all 4 pairs to win!',
+			text: 'Click two cards to match them. Match each trig expression with its exact value. Find every pair to win!',
 			fontSize: 20, fill: '#cbd5e0', lineHeight: 1.3,
 		})
 	);
 	const progressText = new Konva.Text({
 		x: 0, y: 118, width: WIDTH, align: 'center',
-		text: `Pairs found: 0 / ${totalPairs}`,
+		text: 'Pairs found: 0',
 		fontSize: 22, fontStyle: 'bold', fill: '#63b3ed',
 	});
 	const statusText = new Konva.Text({
@@ -362,7 +372,7 @@ function createHeader(layer: Konva.Layer, totalPairs: number) {
 	layer.add(progressText, statusText);
 
 	return {
-		setProgress: (found: number) => progressText.text(`Pairs found: ${found} / ${totalPairs}`),
+		setProgress: (found: number, total: number) => progressText.text(`Pairs found: ${found} / ${total}`),
 		setStatus: (text: string, color = '#e2e8f0') => {
 			statusText.text(text);
 			statusText.fill(color);
