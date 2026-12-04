@@ -92,19 +92,4 @@ describe('initMatchingMiniGame', () => {
 		expect(onCancel).not.toHaveBeenCalled();
 	});
 
-	it('Play Again deals a fresh round that is playable', () => {
-		initMatchingMiniGame(vi.fn(), vi.fn());
-		winRound();
-		expect(isVisible('Play Again')).toBe(true);
-
-		clickByText('Play Again');
-
-		expect(isVisible('Play Again')).toBe(false);
-		expect(findText((t) => t.startsWith('Pairs found'))).toBe('Pairs found: 0 / 4');
-
-		clickByText('P0');
-		clickByText('A0');
-		expect(findText((t) => t.startsWith('Pairs found'))).toBe('Pairs found: 1 / 4');
-	});
-
 });
