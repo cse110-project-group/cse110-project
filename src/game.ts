@@ -76,8 +76,9 @@ export default class Game {
 		
 		const unit = Game.GRID_UNIT; // 30
 		const snap = (val: number) => Math.floor(val / unit) * unit;
-        const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
 
+		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
+		
         if (bottomSpikes) {
             bottomSpikes.y(height - 30);
             bottomSpikes.width(width);
