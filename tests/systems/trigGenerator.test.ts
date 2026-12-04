@@ -113,24 +113,23 @@ describe('LockGameQuestionSource', () => {
 
 	// the general solutions the library currently produces, and the combination each should give
 	const KNOWN_SOLUTIONS: [string, number[]][] = [
-		['x = n\\pi', [12, 6, 12, 6]],
-		['x = \\frac{\\pi}{2} + n\\pi', [3, 9, 3, 9]],
-		['x = \\frac{\\pi}{4} + n\\pi', [2, 8, 2, 8]],
-		['x = \\frac{\\pi}{3} + n\\pi', [2, 8, 2, 8]],
-		['x = n\\pi + (-1)^{n}\\frac{\\pi}{6}', [1, 5, 1, 5]],
-		['x = n\\pi + (-1)^{n}\\frac{\\pi}{3}', [2, 4, 2, 4]],
-		['x = \\frac{2\\pi}{3} + 2n\\pi \\text{ or } x = \\frac{4\\pi}{3} + 2n\\pi', [4, 8, 4, 8]],
+		['x = n\\pi', [12, 6]],
+		['x = \\frac{\\pi}{2} + n\\pi', [3, 9]],
+		['x = \\frac{\\pi}{3} + n\\pi', [2, 8]],
+		['x = n\\pi + (-1)^{n}\\frac{\\pi}{6}', [1, 5]],
+		['x = n\\pi + (-1)^{n}\\frac{\\pi}{3}', [2, 4]],
+		['x = \\frac{2\\pi}{3} + 2n\\pi \\text{ or } x = \\frac{4\\pi}{3} + 2n\\pi', [4, 8]],
 	];
 
 	function fakeQuestion(correct: string, extra: object = {}) {
 		return { latex: 'Solve \\( \\tan(x) = 1 \\)', correct, subskill: 'all_solutions', ...extra } as never;
 	}
 
-	it('returns 4 whole-number lock positions between 1 and 12', () => {
+	it('returns 2 whole-number lock positions between 1 and 12', () => {
 		for (const level of LEVELS) {
 			for (let i = 0; i < SAMPLES; i++) {
 				const { lockNumbers } = source.getQuestion(level);
-				expect(lockNumbers).toHaveLength(4);
+				expect(lockNumbers).toHaveLength(2);
 				for (const n of lockNumbers) {
 					expect(Number.isInteger(n)).toBe(true);
 					expect(n).toBeGreaterThanOrEqual(1);
@@ -154,9 +153,9 @@ describe('LockGameQuestionSource', () => {
 		expect(source.getQuestion('easy').lockNumbers).toEqual(expected);
 	});
 
-	it('falls back to [3, 6, 9, 12] for a solution it does not recognise', () => {
+	it('falls back to [3, 9] for a solution it does not recognise', () => {
 		vi.mocked(generateGeneralSolutions).mockReturnValueOnce(fakeQuestion('x = 7\\pi'));
-		expect(source.getQuestion('easy').lockNumbers).toEqual([3, 6, 9, 12]);
+		expect(source.getQuestion('easy').lockNumbers).toEqual([3, 9]);
 	});
 
 	it('keeps asking the library until it gets an "all solutions" question', () => {
@@ -184,7 +183,7 @@ describe('LockGameQuestionSource', () => {
 	});
 
 	it('returns the library answer unchanged', () => {
-		vi.mocked(generateGeneralSolutions).mockReturnValueOnce(fakeQuestion('x = \\frac{\\pi}{4} + n\\pi'));
-		expect(source.getQuestion('hard').answer).toBe('x = \\frac{\\pi}{4} + n\\pi');
+		vi.mocked(generateGeneralSolutions).mockReturnValueOnce(fakeQuestion('x = \\frac{\\pi}{3} + n\\pi'));
+		expect(source.getQuestion('hard').answer).toBe('x = \\frac{\\pi}{3} + n\\pi');
 	});
 });

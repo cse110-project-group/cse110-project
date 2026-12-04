@@ -88,14 +88,17 @@ export async function initLevelSelect(
     // Add the title.
     levelLayer.add(
       new Konva.Text({
-        text: "LEVEL SELECT",
+        text: "Level Select",
         x: 0,
-        y: 40,
+        y: 100,
         width: WIDTH,
         align: "center",
-        fontSize: 56,
+        fontSize: 60,
         fontStyle: "bold",
-        fill: "orange",
+        stroke: "white",
+        fill: "black",
+        shadowBlur: 20,
+        shadowColor: "black"
       })
     );
 
@@ -109,7 +112,7 @@ export async function initLevelSelect(
     const gapY = 155;
 
     const startX = WIDTH / 2 - ((columns - 1) * gapX) / 2;
-    const startY = 300;
+    const startY = 330;
 
     // Create the level buttons in a 2x3 grid.
     for (let level = 1; level <= TOTAL_LEVELS; level++) {

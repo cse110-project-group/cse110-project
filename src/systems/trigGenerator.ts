@@ -86,6 +86,9 @@ function extractMathFromPrompt(prompt: string): string {
  * console.log(question.lockNumbers); // e.g., [12, 6, 12, 6]
  */
 export class LockGameQuestionSource implements QuestionSource {
+
+    bad_answers = ["x = \\frac{\\pi}{4} + n\\pi"]
+
     /**
      * Generates a lock game question for a given difficulty level.
      * 
@@ -101,7 +104,8 @@ export class LockGameQuestionSource implements QuestionSource {
 
         let raw = generateGeneralSolutions(level);
 
-        while (raw.subskill !== "all_solutions") {
+        while (raw.subskill !== "all_solutions" 
+                || this.bad_answers.includes(raw.correct)) {
             raw = generateGeneralSolutions(level);
         }
 
@@ -131,28 +135,25 @@ export class LockGameQuestionSource implements QuestionSource {
 
         switch (answerStr) {
             case "x = n\\pi":
-                return [toLockPosition(0), toLockPosition(180), toLockPosition(0), toLockPosition(180)]; // [12, 6, 12, 6]
+                return [toLockPosition(0), toLockPosition(180)]; // [12, 6]
 
             case "x = \\frac{\\pi}{2} + n\\pi":
-                return [toLockPosition(90), toLockPosition(270), toLockPosition(90), toLockPosition(270)]; // [3, 9, 3, 9]
-
-            case "x = \\frac{\\pi}{4} + n\\pi":
-                return [toLockPosition(45), toLockPosition(225), toLockPosition(45), toLockPosition(225)]; // [2, 8, 2, 8]
+                return [toLockPosition(90), toLockPosition(270)]; // [3, 9]
 
             case "x = \\frac{\\pi}{3} + n\\pi":
-                return [toLockPosition(60), toLockPosition(240), toLockPosition(60), toLockPosition(240)]; // [2, 8, 2, 8]
+                return [toLockPosition(60), toLockPosition(240)]; // [2, 8]
 
             case "x = n\\pi + (-1)^{n}\\frac{\\pi}{6}":
-                return [toLockPosition(30), toLockPosition(150), toLockPosition(30), toLockPosition(150)]; // [1, 5, 1, 5]
+                return [toLockPosition(30), toLockPosition(150)]; // [1, 5]
 
             case "x = n\\pi + (-1)^{n}\\frac{\\pi}{3}":
-                return [toLockPosition(60), toLockPosition(120), toLockPosition(60), toLockPosition(120)]; // [2, 4, 2, 4]
+                return [toLockPosition(60), toLockPosition(120)]; // [2, 4]
 
             case "x = \\frac{2\\pi}{3} + 2n\\pi \\text{ or } x = \\frac{4\\pi}{3} + 2n\\pi":
-                return [toLockPosition(120), toLockPosition(240), toLockPosition(120), toLockPosition(240)]; // [4, 8, 4, 8]
+                return [toLockPosition(120), toLockPosition(240)]; // [4, 8]
 
             default:
-                return [3, 6, 9, 12];
+                return [3, 9];
         }
     }
 }

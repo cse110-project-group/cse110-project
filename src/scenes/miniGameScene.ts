@@ -77,30 +77,32 @@ export async function initMiniGameScene(
 // Add the title.
  layer.add(
    new Konva.Text({
-     text: "MINI GAMES",
+     text: "Mini Games",
      x: WIDTH / 2 - 190 - 180,
-     y: 170,
+     y: 200,
      width: 360,
      align: "center",
      fontSize: 40,
      fontStyle: "bold",
-     fill: "orange",
+     fill: "black",
+     shadowBlur: 10,
+     shadowColor: "white"
    })
  );
 
 
  // Create the two Mini Game buttons.
  const miniGames = [
-   { id: 1, label: "Matching Game" },
-   { id: 2, label: "Combination Lock" },
+   { id: 1, label: "Matching" },
+   { id: 2, label: "Comb. Lock" },
  ];
 
 
- const btnW = 250;
- const btnH = 75;
- const buttonX = WIDTH / 2 - 190;
- const startY = 270;
- const gap = 125;
+  const btnW = 50 * 5;
+  const btnH = 15 * 5;
+  const buttonX = WIDTH / 2 - 190;
+  const startY = 330;
+  const gap = 90;
 
 
  miniGames.forEach((game, index) => {
@@ -125,9 +127,9 @@ export async function initMiniGameScene(
      image: buttonImg,
      label: "Back",
      x: 450,
-     y: 520,
-     width: 220,
-     height: 75,
+     y: startY + miniGames.length * gap,
+     width: btnW,
+     height: btnH,
      onClick: onBack,
    })
  );

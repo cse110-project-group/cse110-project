@@ -91,13 +91,15 @@ export async function init(
        fontSize: 40,
        fontStyle: "bold",
        fill: "black",
+       shadowBlur: 10,
+       shadowColor: "white"
      })
    );
 
     const btnW = 50 * 5;
     const btnH = 15 * 5;
-    const startY = 285;
-    const gap = 95;
+    const startY = 280;
+    const gap = 90;
 
     const buttons = [
       { label: "Start Game", onClick: onStart },

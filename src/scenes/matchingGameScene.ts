@@ -8,27 +8,22 @@ const HEIGHT = 1080;
 
 const PAIR_COUNT = 4;
 
-const CARD_W = 200;
-const CARD_H = 280;
+const CARD_W = 250;
+const CARD_H = 330;
 const GAP = 40;
 const COLS = 4;
 const START_X = (WIDTH - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
 const ROWS = Math.ceil((PAIR_COUNT * 2) / COLS);
 const GRID_H = ROWS * CARD_H + (ROWS - 1) * GAP;
-const START_Y = (HEIGHT - GRID_H) / 2;
+const START_Y = 250;
 const BUTTON_Y = START_Y + GRID_H + 50;
 
 const TRANSITION_MS = 700;
 
-
-const DEFAULT_STATUS = 'Click two cards that have the same value.';
-
-const BG_IMAGE_PATH = '/assets/minigame_matching.png';
-
 type CardState = 'default' | 'selected' | 'matched' | 'wrong';
 
 const CARD_FILL: Record<CardState, string> = {
-	default: 'rgba(212, 185, 126, 0.92)',
+	default: 'rgba(116, 83, 47, 0.92)',
 	selected: '#3182ce',
 	matched: '#2f855a',
 	wrong: '#c53030',
@@ -87,23 +82,7 @@ export function initMatchingMiniGame(
 
 	const cardsGroup = new Konva.Group();
 	layer.add(cardsGroup);
-
-	const imageObj = new Image();
-	imageObj.onload = () => {
-		if (isDestroyed) return;
-		layer.batchDraw();
-		background.fill(null);
-		background.fillPatternImage(imageObj);
-		background.fillPatternRepeat('no-repeat');
-
-		background.fillPatternScale({
-			x: WIDTH / imageObj.width,
-			y: HEIGHT / imageObj.height,
-		});
-	};
-
-	imageObj.src = BG_IMAGE_PATH;
-
+	
 	/**
 	 * Records a card's visual state and recolors its face to match.
 	 * @param cardId - The id of the card to update.
@@ -116,10 +95,9 @@ export function initMatchingMiniGame(
 	}
 
 	const playAgainBtn = createButton(
-		layer, WIDTH / 2 + 20, BUTTON_Y, 'Play Again', '#2f855a',
+		layer, WIDTH / 2 + 20, BUTTON_Y, 'Restart', '#2f855a',
 		() => startRound()
 	);
-	playAgainBtn.visible(false);
 
 	/**
 	 * Handles a click on a card: asks the {@link Round} what the pick did and
@@ -144,7 +122,6 @@ export function initMatchingMiniGame(
 
 			case 'first':
 				setCardState(result.card.id, 'selected');
-				setStatus(DEFAULT_STATUS);
 				break;
 
 			case 'match': {
@@ -156,12 +133,9 @@ export function initMatchingMiniGame(
 				if (round.isComplete()) {
 					hasCompleted = true;
 					isTransitioning = true;
-					setStatus('All pairs matched! Play again?', '#68d391');
-					playAgainBtn.visible(true);
-					// Save progress immediately, even if the player chooses Play Again.
 					onRoundComplete?.(attempts);
+					setStatus("Good job! Press Restart to play a new round.")
 				} else {
-					setStatus('Match!', '#68d391');
 				}
 				break;
 			}
@@ -170,13 +144,11 @@ export function initMatchingMiniGame(
 				isTransitioning = true;
 				setCardState(result.a.id, 'wrong');
 				setCardState(result.b.id, 'wrong');
-				setStatus('Not a match, try again.', '#fc8181');
 
 				transitionTimer = setTimeout(() => {
 					if (isDestroyed) return;
 					setCardState(result.a.id, 'default');
 					setCardState(result.b.id, 'default');
-					setStatus(DEFAULT_STATUS);
 					isTransitioning = false;
 					layer.batchDraw();
 				}, TRANSITION_MS);
@@ -240,7 +212,7 @@ export function initMatchingMiniGame(
 				align: 'center',
 				verticalAlign: 'middle',
 				text: formatLatexForCanvas(card.text),
-				fontSize: 30,
+				fontSize: 40,
 				fontStyle: 'bold',
 				fill: '#ffffff',
 			});
@@ -251,7 +223,7 @@ export function initMatchingMiniGame(
 
 			group.on('mouseenter', () => {
 				if (cardStates.get(card.id) === 'default') {
-					rect.fill('#9c8145');
+					rect.fill('#a7884c');
 					layer.batchDraw();
 				}
 				document.body.style.cursor = 'pointer';
@@ -269,8 +241,6 @@ export function initMatchingMiniGame(
 		});
 
 		setProgress(0, round.cards.length / 2);
-		setStatus(DEFAULT_STATUS);
-		playAgainBtn.visible(false);
 		document.body.style.cursor = 'default';
 		layer.batchDraw();
 	}
@@ -290,7 +260,6 @@ export function initMatchingMiniGame(
 		window.removeEventListener('resize', resize);
 		document.body.style.cursor = 'default';
 		stage.destroy();
-		imageObj.onload = null;
 	}
 
 	startRound();
@@ -334,48 +303,35 @@ function createStage() {
  * status line.
  *
  * @param layer - The layer to draw the header on.
- * @returns `setProgress` to update the pairs-found counter and `setStatus` to
- * change the status line's text and color. Callers must redraw the layer afterward.
+ * @returns `setProgress` to update the pairs-found counter to change the 
+ * status line's text and color. Callers must redraw the layer afterward.
  */
 function createHeader(layer: Konva.Layer) {
 	layer.add(
 		new Konva.Rect({
-			x: 160, y: 16, width: WIDTH - 320, height: 180,
+			x: 160, y: 25, width: WIDTH - 320, height: 180,
 			cornerRadius: 10, fill: 'rgba(21, 35, 61, 0.85)',
 			stroke: '#ffffff', strokeWidth: 2,
 		})
 	);
 	layer.add(
 		new Konva.Text({
-			x: 0, y: 28, width: WIDTH, align: 'center',
+			x: 0, y: 54, width: WIDTH, align: 'center',
 			text: 'MATCH THE EQUIVALENT CARDS',
-			fontSize: 28, fontStyle: 'bold', fill: '#e6e5e5',
-		})
-	);
-	layer.add(
-		new Konva.Text({
-			x: 200, y: 68, width: WIDTH - 400, align: 'center',
-			text: 'Click two cards to match them. Match each trig expression with its exact value. Find every pair to win!',
-			fontSize: 20, fill: '#cbd5e0', lineHeight: 1.3,
+			fontSize: 50, fontStyle: 'bold', fill: '#e6e5e5',
 		})
 	);
 	const progressText = new Konva.Text({
-		x: 0, y: 118, width: WIDTH, align: 'center',
-		text: 'Pairs found: 0',
-		fontSize: 22, fontStyle: 'bold', fill: '#63b3ed',
+		x: 0, y: 127, width: WIDTH, align: 'center',
+		text: 'Pairs found: 0 / 4',
+		fontSize: 40, fontStyle: 'bold', fill: '#63b3ed',
 	});
-	const statusText = new Konva.Text({
-		x: 0, y: 156, width: WIDTH, align: 'center',
-		text: DEFAULT_STATUS, fontSize: 20, fill: '#e2e8f0',
-	});
-	layer.add(progressText, statusText);
+
+	layer.add(progressText);
 
 	return {
 		setProgress: (found: number, total: number) => progressText.text(`Pairs found: ${found} / ${total}`),
-		setStatus: (text: string, color = '#e2e8f0') => {
-			statusText.text(text);
-			statusText.fill(color);
-		},
+		setStatus: (text: string) => { progressText.text(text);},
 	};
 }
 

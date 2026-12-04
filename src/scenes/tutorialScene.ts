@@ -135,26 +135,12 @@ export async function initTutorialScene(
 			new Konva.Text({
 				text: "HOW TO PLAY",
 				x: 0,
-				y: 65,
+				y: 80,
 				width: WIDTH,
 				align: "center",
 				fontSize: 46,
 				fontStyle: "bold",
 				fill: "#59391D",
-				listening: false,
-			})
-		);
-
-		// Add a short subtitle.
-		layer.add(
-			new Konva.Text({
-				text: "Learn the basics of Trig Temple Rush",
-				x: 0,
-				y: 125,
-				width: WIDTH,
-				align: "center",
-				fontSize: 24,
-				fill: "#735534",
 				listening: false,
 			})
 		);
@@ -170,7 +156,7 @@ export async function initTutorialScene(
 				"Release early for a shorter jump.",
 			].join("\n"),
 			120,
-			180
+			150
 		);
 
 		// Section 2: Clearing levels.
@@ -183,7 +169,7 @@ export async function initTutorialScene(
 				"Clear each level to advance.",
 			].join("\n"),
 			660,
-			180
+			150
 		);
 
 		// Section 3: Trigonometry abilities.
@@ -197,10 +183,10 @@ export async function initTutorialScene(
                 "MULT: Scale the second by the first's length in grid units.",
                 "COS/SIN: Choose one slope, then an endpoint.",
                 "ADD/MULT: Choose two stabilized slopes, then",
-                "an endpoint on the second. The first is consumed.",
+                "an endpoint on the second. The first is zeroed.",
             ].join("\n"),
             120,
-            382,
+            362,
             200,
             16,
             1.2
@@ -217,7 +203,8 @@ export async function initTutorialScene(
 				"Avoid falling onto spikes.",
 			].join("\n"),
 			660,
-			382
+			362,
+			200
 		);
 
 		// Add the Back button.

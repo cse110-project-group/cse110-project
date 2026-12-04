@@ -90,7 +90,7 @@ describe('Level Selection Screen', () => {
     expect(images.length).toBeGreaterThan(0);
 
     const title = layer.find('Text').find((node) => {
-      return (node as Konva.Text).text() === 'LEVEL SELECT';
+      return (node as Konva.Text).text() === 'Level Select';
     });
 
     expect(title).toBeDefined();

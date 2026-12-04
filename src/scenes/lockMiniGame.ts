@@ -99,7 +99,7 @@ export function initLockMiniGame(
 			fill: '#1a202c',
 		}),
 		new Konva.Circle({
-			x: 777,
+			x: 877,
 			y: 425,
 			radius: 228,
 			fill: '#2d3748',
@@ -107,7 +107,7 @@ export function initLockMiniGame(
 			strokeWidth: 6,
 		}),
 		new Konva.Circle({
-			x: 777,
+			x: 877,
 			y: 425,
 			radius: 158,
 			fill: '#1a202c',
@@ -117,56 +117,39 @@ export function initLockMiniGame(
 	);
 	layer.add(bgFallbackGroup);
 
-	loadCachedImage(BG_IMAGE_PATH)
-		.then((bgImg) => {
-			if (isDestroyed) return;
-
-			const targetRatio = WIDTH / HEIGHT; // 16:9
-			const imgRatio = bgImg.width / bgImg.height;
-
-			let cropX = 0;
-			let cropY = 0;
-			let cropWidth = bgImg.width;
-			let cropHeight = bgImg.height;
-
-			if (imgRatio < targetRatio) {
-				cropHeight = bgImg.width / targetRatio;
-				cropY = (bgImg.height - cropHeight) / 2;
-			} else if (imgRatio > targetRatio) {
-				cropWidth = bgImg.height * targetRatio;
-				cropX = (bgImg.width - cropWidth) / 2;
-			}
-
-			const bgNode = new Konva.Image({
-				x: 0,
-				y: 0,
-				width: WIDTH,
-				height: HEIGHT,
-				image: bgImg,
-				crop: {
-					x: cropX,
-					y: cropY,
-					width: cropWidth,
-					height: cropHeight,
-				},
-			});
-			layer.add(bgNode);
-			bgNode.moveToBottom();
-			bgFallbackGroup.destroy();
-			degreeLabels.forEach((label) => label.fill('#000000'));
-			layer.batchDraw();
-		})
-		.catch((err) => {
-			console.error('Failed to load lock background:', err);
-		});
-
 	// 2. Top Header Banner
+	const streakText = new Konva.Text({
+		x: 0,
+		y: 50,
+		width: WIDTH,
+		align: 'center',
+		text: `PROGRESS: 0 / ${TARGET_STREAK}`,
+		fontSize: 50,
+		fontStyle: 'bold',
+		fill: '#63b3ed',
+	});
+	layer.add(streakText);
+
+	layer.add(
+		new Konva.Text({
+			x: 0,
+			y: 120,
+			width: WIDTH,
+			align: 'center',
+			text: 'Put all possible digits in INCREASING order',
+			fontSize: 20,
+			fontStyle: 'bold',
+			fill: '#edf2f7',
+		})
+	);
+
+	//Equation box
 	layer.add(
 		new Konva.Rect({
-			x: 160,
-			y: 16,
-			width: WIDTH - 320,
-			height: 130,
+			x: 197,
+			y: 250,
+			width: 400,
+			height: 100,
 			cornerRadius: 12,
 			fill: 'rgba(26, 32, 44, 0.85)',
 			stroke: '#d69e2e',
@@ -174,35 +157,10 @@ export function initLockMiniGame(
 		})
 	);
 
-	layer.add(
-		new Konva.Text({
-			x: 0,
-			y: 26,
-			width: WIDTH,
-			align: 'center',
-			text: 'SOLVE 5 IN A ROW TO UNLOCK',
-			fontSize: 25,
-			fontStyle: 'bold',
-			fill: '#edf2f7',
-		})
-	);
-
-	const streakText = new Konva.Text({
-		x: 0,
-		y: 58,
-		width: WIDTH,
-		align: 'center',
-		text: `Streak: 0 / ${TARGET_STREAK} in a Row`,
-		fontSize: 20,
-		fontStyle: 'bold',
-		fill: '#63b3ed',
-	});
-	layer.add(streakText);
-
 	const equationText = new Konva.Text({
-		x: 180,
-		y: 88,
-		width: WIDTH - 360,
+		x: 197,
+		y: 285,
+		width: 400,
 		align: 'center',
 		text: '',
 		fontSize: 30,
@@ -212,23 +170,24 @@ export function initLockMiniGame(
 	layer.add(equationText);
 
 	const statusText = new Konva.Text({
-		x: 0,
-		y: 122,
-		width: WIDTH,
+		x: 197,
+		y: 370,
+		width: 400,
 		align: 'center',
 		text: '',
 		fontSize: 18,
+		fontStyle: 'bold',
 		fill: '#e2e8f0',
 	});
 	layer.add(statusText);
 
 	// 3. Four combination display slots (left side)
 	const slotLabels: Konva.Text[] = [];
-	const slotStartX = 120;
-	const slotY = 330;
+	const slotStartX = 288;
+	const slotY = 410;
 
-	for (let i = 0; i < 4; i++) {
-		const boxX = slotStartX + i * 92;
+	for (let i = 0; i < 2; i++) {
+		const boxX = slotStartX + i * 140;
 		layer.add(
 			new Konva.Rect({
 				x: boxX,
@@ -257,7 +216,7 @@ export function initLockMiniGame(
 	}
 
 	function refreshSlots() {
-		for (let i = 0; i < 4; i++) {
+		for (let i = 0; i < 2; i++) {
 			slotLabels[i].text(
 				enteredCode[i] !== undefined ? String(enteredCode[i]) : '-'
 			);
@@ -278,7 +237,7 @@ export function initLockMiniGame(
 	}
 
 	// 4. Circular 12-position unit-circle dial aligned over the stone wheel medallions
-	const dialCenterX = 777;
+	const dialCenterX = 877;
 	const dialCenterY = 425;
 	const dialRadius = 192;
 
@@ -312,7 +271,7 @@ export function initLockMiniGame(
 		enteredCode.push(stepNum);
 		refreshSlots();
 
-		if (enteredCode.length === 4) {
+		if (enteredCode.length === 2) {
 			attempts++;
 			isTransitioning = true;
 			const isMatch = enteredCode.every(
@@ -321,11 +280,11 @@ export function initLockMiniGame(
 
 			if (isMatch) {
 				streak += 1;
-				streakText.text(`Streak: ${streak} / ${TARGET_STREAK}`);
+				streakText.text(`PROGRESS: ${streak} / ${TARGET_STREAK}`);
 				statusText.text(
 					streak >= TARGET_STREAK
 						? 'Vault Unlocked!'
-						: `Unlocked! (${streak}/${TARGET_STREAK}) Loading next lock...`
+						: `Unlocked! (${streak}/${TARGET_STREAK})`
 				);
 				statusText.fill('#68d391');
 				layer.batchDraw();
@@ -341,9 +300,9 @@ export function initLockMiniGame(
 				}, 700);
 			} else {
 				streak = 0;
-				streakText.text(`Streak: 0 / ${TARGET_STREAK} in a Row`);
+				streakText.text(`PROGRESS: 0 / ${TARGET_STREAK}`);
 				statusText.text(
-					`Incorrect (${enteredCode.join('-')}) — Streak reset to 0! Try again.`
+					`Incorrect! Try again.`
 				);
 				statusText.fill('#fc8181');
 				layer.batchDraw();
@@ -461,7 +420,7 @@ export function initLockMiniGame(
 		layer.add(btn);
 	}
 
-	createSimpleButton(120, 445, 'Clear', '#4a5568', () => {
+	createSimpleButton(220, 555, 'Clear', '#4a5568', () => {
 		if (isTransitioning) return;
 		enteredCode = [];
 		refreshSlots();
@@ -471,7 +430,7 @@ export function initLockMiniGame(
 	});
 
 	if (onCancel) {
-		createSimpleButton(306, 445, 'Exit', '#c53030', () => {
+		createSimpleButton(406, 555, 'Exit', '#c53030', () => {
 			destroy();
 			onCancel();
 		});

@@ -9,6 +9,7 @@ import type { Level } from './levels/level.ts';
 import { LevelParser } from './levels/levelParser.ts';
 import { loadLevel, unloadLevel } from './scenes/gameScene.ts';
 import { getSaveManager } from './save/saveSession';
+import { ActionType } from './entities/action/action.ts';
 
 /**
  * Top-level game object. Creates the Konva stage, owns the shared
@@ -51,8 +52,8 @@ export default class Game {
 
         this.stage.width(width);
         this.stage.height(height);
-
-        const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
+		
+		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
 
         if (bottomSpikes) {
             bottomSpikes.y(height - 30);
@@ -94,6 +95,8 @@ export default class Game {
             eager: true,
             import: 'default',
         });
+      
+        window.addEventListener('resize', this.handleResize);
 
         this.levels = Object.entries(rawLevelModules)
             .map(([path, rawData]) => parser.validate(rawData, path))
@@ -124,6 +127,29 @@ export default class Game {
         this.gameLayer = new kv.Layer();
         this.stage.add(this.gameLayer);
 
+		let gridLayer = new kv.Layer();
+		gridLayer.listening(false);
+
+		for(let gridX = 0; gridX < Math.floor(window.innerWidth / Game.GRID_UNIT); ++gridX){
+			let xCoord = gridX * Game.GRID_UNIT
+			gridLayer.add(new kv.Line({
+				points: [xCoord, 0, xCoord, window.innerHeight],
+				stroke: "rgba(255, 255, 255, 0.05)",
+				strokeWidth: 2
+			}));
+		}
+	
+		for(let gridY = 0; gridY < Math.floor(window.innerHeight / Game.GRID_UNIT); ++gridY){
+			let yCoord = gridY * Game.GRID_UNIT
+			gridLayer.add(new kv.Line({
+				points: [0, yCoord, window.innerWidth, yCoord],
+				stroke: "rgba(255, 255, 255, 0.05)",
+				strokeWidth: 2
+			}));
+		}
+
+		this.stage.add(gridLayer);
+
         // Initialize input and player.
         this.input = new Input(this.stage.container());
 
@@ -150,19 +176,24 @@ export default class Game {
             );
         }
 
-        // Display the currently selected action.
         this.actionText = new kv.Text({
-            x: 15,
-            y: 15,
-            text: this.actionManager.getCurrentAction(),
-            fontSize: 50,
-            fontFamily: 'Arial',
-            fill: 'green',
+          x: this.player.getSprite().x() - 100,
+          y: this.player.getSprite().y() - 80,
+          width: 200,
+          text: this.actionManager.getCurrentAction(),
+          fontSize: 30,
+          fontFamily: 'Arial',
+          fill: "rgba(255, 255, 255, 0.5)",
+          align: "center"
         });
-
         this.gameLayer.add(this.actionText);
 
-        window.addEventListener('resize', this.handleResize);
+        if(this.actionManager.getCurrentAction() == ActionType.NONE){
+          this.actionText.setAttrs({
+            "opacity": 0.0,
+          });
+        }
+      
         this.gameLayer.draw();
     }
 
@@ -209,9 +240,19 @@ export default class Game {
                 this.slopeArray = slopes;
                 this.actionManager = manager;
 
-                this.actionText.text(
-                    this.actionManager.getCurrentAction()
-                );
+                this.actionText.setAttrs({
+					x: this.player.getSprite().x() - 100,
+					y: this.player.getSprite().y() - 80,
+					"text": this.actionManager.getCurrentAction(),
+					"opacity": 1.0
+				});
+
+				if(this.actionManager.getCurrentAction() == ActionType.NONE){
+					this.actionText.setAttrs({
+						"opacity": 0.0,
+					});
+        		}
+				this.actionText.moveToTop();
 
                 this.gameLayer.batchDraw();
             } else {
@@ -318,11 +359,18 @@ export default class Game {
             return;
         }
 
-        // Update action text.
-        this.actionText.setAttr(
-            'text',
-            this.actionManager.getCurrentAction()
-        );
+        this.actionText.setAttrs({
+          x: this.player.getSprite().x() - 100,
+          y: this.player.getSprite().y() - 80,
+          "text": this.actionManager.getCurrentAction(),
+          "opacity": 1.0
+        });
+
+        if(this.actionManager.getCurrentAction() == ActionType.NONE){
+          this.actionText.setAttrs({
+            "opacity": 0.0,
+          });
+        }
 
         this.rafId = requestAnimationFrame(this.gameLoop);
     };

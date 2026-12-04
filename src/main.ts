@@ -6,6 +6,7 @@ import {
   preloadMiniGameAssets,
 } from './scenes/miniGameScene';
 import { initMatchingMiniGame } from './scenes/matchingGameScene.ts';
+
 import {
   initLockMiniGame,
   preloadLockMiniGameAssets,
