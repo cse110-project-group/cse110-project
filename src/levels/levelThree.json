@@ -23,6 +23,5 @@
     { "upperLeft": { "x": 1400, "y": 420 }, "width": 30, "height": 30 }
 
   ],
-  "spikes": [],
   "actions": ["SIN", "COS"]
 }
