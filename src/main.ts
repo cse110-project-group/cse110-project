@@ -13,7 +13,7 @@ import {
 import {
   initTutorialScene,
   preloadTutorialAssets,
-} from './scenes/tutorialScene';
+} from './scenes/tutorialScene.ts';
 import { getSaveManager } from './save/saveSession';
 
 async function main() {
@@ -295,11 +295,8 @@ async function main() {
       )
     );
   }
-  
-  /**
-   * Display the Tutorial screen.
-   */
-  async function showTutorialScreen() {
+
+async function showTutorialScreen() {
     await switchTo(
       preloadTutorialAssets,
       () => initTutorialScene(() => {
@@ -307,9 +304,7 @@ async function main() {
         void showMainMenu();
       })
     );
-  }
-  
-  // Clean up gameplay when leaving the page.
+}
   window.addEventListener('beforeunload', () => {
     activeGame?.destroy();
     activeGame = undefined;
