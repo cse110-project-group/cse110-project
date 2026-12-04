@@ -90,3 +90,84 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+describe("initTutorialScene", () => {
+	// Test 1: Screen construction.
+	it("creates the Tutorial screen with all four sections", async () => {
+		const screen = await createTestScreen();
+		const [layer] = screen.stage.getLayers();
+
+		const texts = layer
+			.find<Konva.Text>("Text")
+			.map((text) => text.text());
+
+		expect(screen.stage.getLayers()).toHaveLength(1);
+		expect(texts).toContain("HOW TO PLAY");
+		expect(texts).toContain("1. Movement");
+		expect(texts).toContain("2. Clearing Levels");
+		expect(texts).toContain("3. Trigonometry Abilities");
+		expect(texts).toContain("4. Obstacles");
+
+		expect(findButton(layer, "Back")).toBeDefined();
+	});
+
+	// Test 2: Tutorial instructions.
+	it("displays the important gameplay instructions", async () => {
+		const screen = await createTestScreen();
+		const [layer] = screen.stage.getLayers();
+
+		const content = layer
+			.find<Konva.Text>("Text")
+			.map((text) => text.text())
+			.join("\n");
+
+		expect(content).toContain("Move left");
+		expect(content).toContain("Move right");
+		expect(content).toContain("Jump");
+		expect(content).toContain("Reach the right edge");
+		expect(content).toContain("COS");
+		expect(content).toContain("SIN");
+		expect(content).toContain("Spikes");
+	});
+
+	// Test 3: Back button.
+	it("calls onBack when Back is clicked", async () => {
+		const onBack = vi.fn();
+		const screen = await createTestScreen(onBack);
+		const [layer] = screen.stage.getLayers();
+
+		const backButton = findButton(layer, "Back");
+
+		backButton.fire("click");
+
+		expect(onBack).toHaveBeenCalledTimes(1);
+	});
+
+	// Test 4: Asset preloading.
+	it("preloads Tutorial assets without creating a stage", async () => {
+		const loaded = await preloadTutorialAssets();
+
+		expect(loaded).toBe(true);
+		expect(loadImage).toHaveBeenCalledTimes(2);
+		expect(Konva.stages).toHaveLength(0);
+
+		await createTestScreen();
+
+		// Initialization should reuse preloaded images.
+		expect(loadImage).toHaveBeenCalledTimes(2);
+	});
+
+	// Test 5: Asset caching.
+	it("reuses cached images when reopening the Tutorial", async () => {
+		const firstScreen = await createTestScreen();
+
+		expect(loadImage).toHaveBeenCalledTimes(2);
+
+		destroyTestScreen(firstScreen);
+
+		await createTestScreen();
+
+		// Reopening should not load the same images again.
+		expect(loadImage).toHaveBeenCalledTimes(2);
+	});
+
+});
