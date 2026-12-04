@@ -7,13 +7,21 @@
   "platforms": [
     { "upperLeft": { "x": 30, "y": 600 }, "width": 180, "height": 90 },
     { "upperLeft": { "x": 540, "y": 210 }, "width": 180, "height": 30 },
+    {"upperLeft": {"x": 840, "y": 330}, "width":120, "height":30},
     { "upperLeft": { "x": 1560, "y": 630 }, "width": 360, "height": 60 }
   ],
   "slopes": [
     { "startPoint": { "x": 300, "y": 180 }, "xComponent": 60, "yComponent": 150 },
     { "startPoint": { "x": 390, "y": 510 }, "xComponent": 60, "yComponent": 150 },
     { "startPoint": { "x": 150, "y": 300 }, "xComponent": 60, "yComponent": 150 },
-    { "startPoint": { "x": 1050, "y": 390 }, "xComponent": 180, "yComponent": 60 }
+    { "startPoint": { "x": 1050, "y": 390 }, "xComponent": 180, "yComponent": 60 },
+    { "startPoint": { "x": 1320, "y": 390 }, "xComponent": 180, "yComponent": 150 }
+
+  ],
+  "spikes": [
+    { "upperLeft": { "x": 810, "y": 300 }, "width": 30, "height": 30 },
+    { "upperLeft": { "x": 1400, "y": 420 }, "width": 30, "height": 30 }
+
   ],
   "spikes": [],
   "actions": ["SIN", "COS"]
