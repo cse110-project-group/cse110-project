@@ -1,5 +1,5 @@
 {
-  "levelId": 1,
+  "levelId": 5,
   "spawnPoint": { "x": 5, "y": 7 },
   "walls": [
     { "upperLeft": { "x": 13, "y": 12 }, "width": 1, "height": 11 },
