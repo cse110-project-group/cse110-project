@@ -22,10 +22,10 @@ async function main() {
 
   let transitioning = false;
 
-  /**
-   * Switch between menu and minigame scenes.
-   * Destroy the old scene only after the new one loads.
-   */
+/**
+ * Switch between menu and minigame scenes.
+ * Destroy the old scene only after the new one loads.
+*/
   async function switchTo(
     preload: () => Promise<boolean>,
     create: () => Promise<{ destroy: () => void } | undefined>
@@ -61,11 +61,11 @@ async function main() {
     }
   }
 
-  /**
-   * Save successful minigame completion.
-   * Each minigame uses its own unique ID.
-   */
-  async function recordMinigame(
+/**
+ * Save successful minigame completion.
+ * Each minigame uses its own unique ID.
+*/
+async function recordMinigame(
     gameId: string,
     attempts: number
   ): Promise<void> {
@@ -75,12 +75,12 @@ async function main() {
       gameId,
       attempts
     );
-  }
+}
 
-  /**
-   * Start a selected unlocked level or resume saved progress.
-   */
-  async function startGame(levelId?: number): Promise<void> {
+/**
+ * Start a selected unlocked level or resume saved progress.
+*/
+async function startGame(levelId?: number): Promise<void> {
     if (transitioning) return;
 
     transitioning = true;
@@ -118,12 +118,12 @@ async function main() {
     } finally {
       transitioning = false;
     }
-  }
+}
 
-  /**
-   * Display the main menu.
-   */
-  async function showMainMenu() {
+/**
+ * Display the main menu.
+*/
+async function showMainMenu() {
     await switchTo(
       preloadMainMenuAssets,
       () => init(
@@ -146,12 +146,12 @@ async function main() {
         }
       )
     );
-  }
+}
 
-  /**
-   * Display level selection using saved player progress.
-   */
-  async function showLevelScreen() {
+/**
+ * Display level selection using saved player progress.
+*/
+async function showLevelScreen() {
     await switchTo(
       preloadLevelAssets,
       async () => {
@@ -170,13 +170,13 @@ async function main() {
     );
   }
 
-  /**
-   * Matching Game.
-   *
-   * Save each successful round immediately.
-   * Wait for pending saves before returning to the menu.
-   */
-  async function showMatchingMiniGame() {
+/**
+ * Matching Game.
+ *
+ * Save each successful round immediately.
+ * Wait for pending saves before returning to the menu.
+*/
+async function showMatchingMiniGame() {
     let pendingSave: Promise<void> = Promise.resolve();
     let isLeaving = false;
 
@@ -225,14 +225,14 @@ async function main() {
           }
         )
     );
-  }
+}
 
-  /**
-   * Combination Lock.
-   *
-   * Save progress after five consecutive correct combinations.
-   */
-  async function showLockMiniGame() {
+/**
+ * Combination Lock.
+ *
+ * Save progress after five consecutive correct combinations.
+*/
+async function showLockMiniGame() {
     let isLeaving = false;
 
     await switchTo(
@@ -269,12 +269,12 @@ async function main() {
           }
         )
     );
-  }
+}
 
-  /**
-   * Display the Mini Games selection screen.
-   */
-  async function showMiniGameScreen() {
+/**
+ * Display the Mini Games selection screen.
+*/
+async function showMiniGameScreen() {
     await switchTo(
       preloadMiniGameAssets,
       () => initMiniGameScene(
@@ -294,8 +294,11 @@ async function main() {
         }
       )
     );
-  }
+}
 
+/**
+ * Display the Tutorial screen.
+*/
 async function showTutorialScreen() {
     await switchTo(
       preloadTutorialAssets,
