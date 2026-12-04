@@ -86,7 +86,7 @@ export async function initMiniGameScene(
      fontStyle: "bold",
      fill: "black",
      shadowBlur: 10,
-      shadowColor: "white"
+     shadowColor: "white"
    })
  );
 
