@@ -30,14 +30,16 @@ export async function preloadTutorialAssets(): Promise<boolean> {
 
 // Create a section containing a heading and tutorial instructions.
 function addTutorialSection(
-	layer: Konva.Layer,
-	title: string,
-	content: string,
-	x: number,
-	y: number
+    layer: Konva.Layer,
+    title: string,
+    content: string,
+    x: number,
+    y: number,
+    sectionHeight: number = 180,
+    contentFontSize: number = 20,
+    contentLineHeight: number = 1.3
 ): void {
-	const sectionWidth = 500;
-	const sectionHeight = 180;
+    const sectionWidth = 500;
 
 	// Section background.
 	layer.add(
@@ -75,8 +77,8 @@ function addTutorialSection(
 			x: x + 24,
 			y: y + 54,
 			width: sectionWidth - 48,
-			fontSize: 21,
-			lineHeight: 1.4,
+			fontSize: contentFontSize,
+            lineHeight: contentLineHeight,
 			fill: "#493725",
 			listening: false,
 		})
@@ -183,18 +185,24 @@ export async function initTutorialScene(
 		);
 
 		// Section 3: Trigonometry abilities.
-		addTutorialSection(
-			layer,
-			"3. Trigonometry Abilities",
-			[
-				"COS: Turn a slope horizontal.",
-				"SIN: Turn a slope vertical.",
-				"Select an ability when available.",
-				"Select a slope, then an endpoint.",
-			].join("\n"),
-			120,
-			382
-		);
+        addTutorialSection(
+            layer,
+            "3. Trigonometry Abilities",
+            [
+                "COS: Turn a slope horizontal.",
+                "SIN: Turn a slope vertical.",
+                "ADD: Add the first slope's length to the second.",
+                "MULT: Scale the second by the first's length in grid units.",
+                "COS/SIN: Choose one slope, then an endpoint.",
+                "ADD/MULT: Choose two stabilized slopes, then",
+                "an endpoint on the second. The first is consumed.",
+            ].join("\n"),
+            120,
+            382,
+            200,
+            16,
+            1.2
+        );
 
 		// Section 4: Obstacles.
 		addTutorialSection(
