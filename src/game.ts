@@ -1,247 +1,389 @@
+
 import Input from './systems/input.ts';
 import kv from 'konva';
 import Player from './entities/player/player.ts';
-import { ActionType } from './entities/action/action.ts';
 import ActionManager from './systems/actionManager.ts';
 import Slope from './entities/slope/slope.ts';
 import { checkLevelClear } from './systems/collision.ts';
 import type { Level } from './levels/level.ts';
 import { LevelParser } from './levels/levelParser.ts';
 import { loadLevel, unloadLevel } from './scenes/gameScene.ts';
+import { getSaveManager } from './save/saveSession';
 
 /**
  * Top-level game object. Creates the Konva stage, owns the shared
- * {@link Input} and all entities, and runs the main loop.
- *
- * Expects an element with id `container` to exist in the page (see
- * `index.html`); the stage is sized to fill the window.
- *
- * @example
- * const game = new Game();
- * game.start();
+ * Input and all entities, and runs the main loop.
  */
 export default class Game {
-	/** Side length for a unit grid in a level */
-	public static readonly GRID_UNIT = 30;
-	/**
-	 * Longest frame the game will simulate, in seconds. When the tab is in the
-	 * background `requestAnimationFrame` pauses, so the first frame back would
-	 * otherwise see a huge delta and entities would jump across the screen.
-	 */
-	private static readonly MAX_DELTA_TIME = 0.1;
+    /** Side length for a unit grid in a level */
+    public static readonly GRID_UNIT = 30;
 
-	private input: Input;
-	private stage: kv.Stage;
-	private gameLayer: kv.Layer;
-	private player: Player;
-	private actionManager: ActionManager;
-	private levels: Level[];
-	private currentLevelIndex = 0;
-	/** Timestamp of the previous frame, in milliseconds. */
-	private lastTime = 0;
-	private hasLoggedEmptyLevels = false;
-	private rafId: number | null = null;
-	private isDestroyed = false;
+    /**
+     * Maximum frame simulation time, in seconds.
+     */
+    private static readonly MAX_DELTA_TIME = 0.1;
 
-	private slopeArray: Slope[] = [];
-	private originalSlopes: Slope[] = [];
+    private input: Input;
+    private stage: kv.Stage;
+    private gameLayer: kv.Layer;
+    private player: Player;
+    private actionManager: ActionManager;
 
-	private actionText: kv.Text;
+    private levels: Level[];
+    private currentLevelIndex = 0;
 
-	private justCancelled: boolean = false;
+    private lastTime = 0;
+    private hasLoggedEmptyLevels = false;
+    private rafId: number | null = null;
+    private isDestroyed = false;
 
-	private handleResize = () => {
-		const width = window.innerWidth;
-		const height = window.innerHeight;
-		this.stage.width(width);
-		this.stage.height(height);
+    // Prevent duplicate level completion and save operations.
+    private isCompletingLevel = false;
 
-		const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
-		if (bottomSpikes) {
-			bottomSpikes.y(height - 30);
-			bottomSpikes.width(width);
-		}
+    private slopeArray: Slope[] = [];
+    private actionText: kv.Text;
 
-		const actions = this.gameLayer.find('.action');
-		const actionSeparation = 300;
-		const actionYOffset = 50;
-		actions.forEach((actionNode, index) => {
-			const offsetX =
-				index * actionSeparation -
-				Math.max(0, actions.length / 2.0 - 0.5) * actionSeparation;
-			actionNode.position({
-				x: width / 2 + offsetX,
-				y: height - actionYOffset,
-			});
-		});
+    private justCancelled = false;
 
-		this.gameLayer.batchDraw();
-	};
+    private handleResize = () => {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
 
-	/** Builds the stage and layer and places the player at the center. */
-	constructor() {
-		this.stage = new kv.Stage({
-			container: 'container',
-			width: window.innerWidth,
-			height: window.innerHeight
-		});
-		this.gameLayer = new kv.Layer();
-		this.stage.add(this.gameLayer);
+        this.stage.width(width);
+        this.stage.height(height);
 
-		// below are the test platforms so u can test movement, delete when we have levels
-		// START TEST PLATFORMS
-		
-		const unit = Game.GRID_UNIT; // 30
-		const snap = (val: number) => Math.floor(val / unit) * unit;
+        const bottomSpikes = this.gameLayer.findOne('.bottom-spikes');
 
-		const parser = new LevelParser();
-		const rawLevelModules = import.meta.glob('./levels/*.json', {
-			eager: true,
-			import: 'default',
-		});
+        if (bottomSpikes) {
+            bottomSpikes.y(height - 30);
+            bottomSpikes.width(width);
+        }
 
-		this.levels = Object.entries(rawLevelModules)
-			.map(([path, rawData]) => parser.validate(rawData, path))
-			.sort((a, b) => a.levelId - b.levelId);
+        const actions = this.gameLayer.find('.action');
+        const actionSeparation = 300;
+        const actionYOffset = 50;
 
-		this.input = new Input(this.stage.container());
-		this.player = new Player(
-			this.input, this.stage.width() / 2, this.stage.height() / 2
-		);
+        actions.forEach((actionNode, index) => {
+            const offsetX =
+                index * actionSeparation -
+                Math.max(
+                    0,
+                    actions.length / 2.0 - 0.5
+                ) * actionSeparation;
 
-		this.gameLayer.add(this.player.getSprite());
+            actionNode.position({
+                x: width / 2 + offsetX,
+                y: height - actionYOffset,
+            });
+        });
 
+        this.gameLayer.batchDraw();
+    };
 
-		if (this.levels.length > 0) {
-			[this.slopeArray, this.actionManager] =
-				loadLevel(this.levels[this.currentLevelIndex],
-					this.gameLayer, this.player);
-		}
-		else{
-			this.slopeArray = [];
-			this.actionManager = new ActionManager(this.input, this.player);
-		}
+    /**
+     * Creates the game and loads the requested starting level.
+     *
+     * If no starting level is supplied, starts at Level 1
+     * (the first level in sorted order).
+     */
+    constructor(startingLevelId?: number) {
+        // Parse and sort all level JSON files.
+        const parser = new LevelParser();
 
-		this.actionText = new kv.Text({
-			x: 15,
-			y: 15,
-			text: this.actionManager.getCurrentAction(),
-			fontSize: 50,
-			fontFamily: 'Arial',
-			fill: 'green'
-		});
-		this.gameLayer.add(this.actionText);
-		window.addEventListener('resize', this.handleResize);
+        const rawLevelModules = import.meta.glob('./levels/*.json', {
+            eager: true,
+            import: 'default',
+        });
 
-		this.gameLayer.draw();
-	}
+        this.levels = Object.entries(rawLevelModules)
+            .map(([path, rawData]) => parser.validate(rawData, path))
+            .sort((a, b) => a.levelId - b.levelId);
 
-	/**
-	 * Runs once per animation frame: computes the time since the last frame
-	 * (in seconds, capped at {@link Game.MAX_DELTA_TIME}) and updates every
-	 * entity with it, then schedules itself
-	 * again. Konva redraws the layer automatically when shapes change.
-	 *
-	 * @param time - High-resolution timestamp from `requestAnimationFrame`.
-	 */
-	private gameLoop = (time: number) => {
-		if (this.isDestroyed) return;
+        // Find the selected level before constructing the stage.
+        if (startingLevelId !== undefined) {
+            const index = this.levels.findIndex(
+                level => level.levelId === startingLevelId
+            );
 
-		const deltaTime = Math.min(
-			Game.MAX_DELTA_TIME,
-			Math.max(0, (time - this.lastTime) / 1000)
-		);
-		this.lastTime = time;
+            if (index === -1) {
+                throw new Error(
+                    `Level ${startingLevelId} not found`
+                );
+            }
 
-		if(this.isRestart() && !this.player.justRespawned()){
-			this.player.respawn();
-			this.player.setRespawned(true);
-			this.actionManager.clearUpdates();
-			this.actionManager.clearCurrentSelections();
-			this.resetSlopeArray();
-			console.log(this.slopeArray);
-		}
+            this.currentLevelIndex = index;
+        }
 
-		if(!this.isRestart()) this.player.setRespawned(false);
+        // Create the Konva stage.
+        this.stage = new kv.Stage({
+            container: 'container',
+            width: window.innerWidth,
+            height: window.innerHeight,
+        });
 
-		if (this.isCancel() && !this.justCancelled){
-			this.actionManager.exitAction();
-			this.justCancelled = true;
-		}
+        this.gameLayer = new kv.Layer();
+        this.stage.add(this.gameLayer);
 
-		if(!this.isCancel()) this.justCancelled = false;
+        // Initialize input and player.
+        this.input = new Input(this.stage.container());
 
-		/** Remember to populate slopeArray with array containing level slopes */
+        this.player = new Player(
+            this.input,
+            this.stage.width() / 2,
+            this.stage.height() / 2
+        );
 
-		this.player.update(deltaTime, this.gameLayer.getChildren(), this.slopeArray);
-		this.actionManager.update(this.slopeArray);
+        this.gameLayer.add(this.player.getSprite());
 
-		if (this.levels.length === 0) {
-			// window.location.reload();
-			if (!this.hasLoggedEmptyLevels) {
-				console.error('No valid levels available.');
-				this.hasLoggedEmptyLevels = true;
-			}
-			this.rafId = requestAnimationFrame(this.gameLoop);
-			return;
-		}
+        // Load the requested level.
+        if (this.levels.length > 0) {
+            [this.slopeArray, this.actionManager] = loadLevel(
+                this.levels[this.currentLevelIndex],
+                this.gameLayer,
+                this.player
+            );
+        } else {
+            this.slopeArray = [];
+            this.actionManager = new ActionManager(
+                this.input,
+                this.player
+            );
+        }
 
-		const playerBox = this.player.getSprite().getClientRect({
-			relativeTo: this.gameLayer
-		});
+        // Display the currently selected action.
+        this.actionText = new kv.Text({
+            x: 15,
+            y: 15,
+            text: this.actionManager.getCurrentAction(),
+            fontSize: 50,
+            fontFamily: 'Arial',
+            fill: 'green',
+        });
 
-		if (checkLevelClear(playerBox, this.stage.width())) {
-			if (this.currentLevelIndex + 1 < this.levels.length) {
-				this.currentLevelIndex += 1;
-				[this.slopeArray, this.actionManager] =
-						loadLevel(this.levels[this.currentLevelIndex],
-								  this.gameLayer, this.player);
-			} else {
-				this.destroy();
-				window.location.reload();
-				return;
-			}
-		}
+        this.gameLayer.add(this.actionText);
 
-		this.actionText.setAttr("text", this.actionManager.getCurrentAction());
+        window.addEventListener('resize', this.handleResize);
+        this.gameLayer.draw();
+    }
 
-		this.rafId = requestAnimationFrame(this.gameLoop);
-	}
+    /**
+     * Saves the completed level and unlocks the next level.
+     *
+     * Replaying an older unlocked level does not move
+     * saved Continue progress backward.
+     */
+    private async completeCurrentLevel(): Promise<void> {
+        const currentLevel = this.levels[this.currentLevelIndex];
+        const nextLevel = this.levels[this.currentLevelIndex + 1];
 
-	public getPlayer() { return this.player; }
+        try {
+            const saveManager = await getSaveManager();
 
-	/** Starts the game loop. Call once after constructing the game. */
-	public start() {
-		if (this.isDestroyed || this.rafId !== null) return;
-		this.lastTime = performance.now();
-		this.rafId = requestAnimationFrame(this.gameLoop);
-	}
+            if (this.isDestroyed) return;
 
-	public destroy(): void {
-		if (this.isDestroyed) return;
-		this.isDestroyed = true;
-		if (this.rafId !== null) {
-			cancelAnimationFrame(this.rafId);
-			this.rafId = null;
-		}
-		window.removeEventListener('resize', this.handleResize);
-		this.input.destroy();
-		unloadLevel(this.gameLayer);
-		this.stage.destroy();
-	}
+            const nextAlreadyUnlocked = nextLevel
+                ? saveManager.getState().unlockedLevelIds.includes(
+                    String(nextLevel.levelId)
+                )
+                : false;
 
-	/** Helper to revert all slopes in current level. */
-	private resetSlopeArray(){
-		this.slopeArray.map(s => {s.revert();});
-	}
+            // Persist completion before moving to the next level.
+            await saveManager.completeLevel(
+                String(currentLevel.levelId),
+                nextLevel && !nextAlreadyUnlocked
+                    ? String(nextLevel.levelId)
+                    : undefined
+            );
 
-	/** Checks whether the restart button is pressed in Input. */
-	private isRestart(): boolean{
-		return this.input.isKeyDown('KeyR');
-	}
+            if (this.isDestroyed) return;
 
-	/** Checks whether the cancel button is pressed in Input */
-	private isCancel(): boolean{
-		return this.input.isKeyDown('Escape');
-	}
+            if (nextLevel) {
+                // Only advance after saving successfully.
+                const [slopes, manager] = loadLevel(
+                    nextLevel,
+                    this.gameLayer,
+                    this.player
+                );
+
+                this.currentLevelIndex += 1;
+                this.slopeArray = slopes;
+                this.actionManager = manager;
+
+                this.actionText.text(
+                    this.actionManager.getCurrentAction()
+                );
+
+                this.gameLayer.batchDraw();
+            } else {
+                // Final level completed.
+                this.destroy();
+                window.location.reload();
+            }
+        } catch (error) {
+            console.error(
+                'Failed to save or complete level:',
+                error
+            );
+
+            // Do not advance when saving fails.
+            if (!this.isDestroyed) {
+                this.player.respawn();
+            }
+        } finally {
+            this.isCompletingLevel = false;
+        }
+    }
+
+    /**
+     * Main game loop.
+     */
+    private gameLoop = (time: number) => {
+        if (this.isDestroyed) return;
+
+        // Pause gameplay while level progress is being saved.
+        if (this.isCompletingLevel) {
+            this.rafId = requestAnimationFrame(this.gameLoop);
+            return;
+        }
+
+        const deltaTime = Math.min(
+            Game.MAX_DELTA_TIME,
+            Math.max(0, (time - this.lastTime) / 1000)
+        );
+
+        this.lastTime = time;
+
+        // Restart controls.
+        if (
+            this.isRestart() &&
+            !this.player.justRespawned()
+        ) {
+            this.player.respawn();
+            this.player.setRespawned(true);
+
+            this.actionManager.clearUpdates();
+            this.actionManager.clearCurrentSelections();
+
+            this.resetSlopeArray();
+            console.log(this.slopeArray);
+        }
+
+        if (!this.isRestart()) {
+            this.player.setRespawned(false);
+        }
+
+        // Cancel current action.
+        if (this.isCancel() && !this.justCancelled) {
+            this.actionManager.exitAction();
+            this.justCancelled = true;
+        }
+
+        if (!this.isCancel()) {
+            this.justCancelled = false;
+        }
+
+        // Update gameplay entities.
+        this.player.update(
+            deltaTime,
+            this.gameLayer.getChildren(),
+            this.slopeArray
+        );
+
+        this.actionManager.update(this.slopeArray);
+
+        // Handle missing levels.
+        if (this.levels.length === 0) {
+            if (!this.hasLoggedEmptyLevels) {
+                console.error('No valid levels available.');
+                this.hasLoggedEmptyLevels = true;
+            }
+
+            this.rafId = requestAnimationFrame(this.gameLoop);
+            return;
+        }
+
+        // Check whether the player completed the level.
+        const playerBox = this.player.getSprite().getClientRect({
+            relativeTo: this.gameLayer,
+        });
+
+        if (checkLevelClear(playerBox, this.stage.width())) {
+            this.isCompletingLevel = true;
+
+            // Saving is asynchronous; gameLoop is paused
+            // by the completion guard above.
+            void this.completeCurrentLevel();
+
+            this.rafId = requestAnimationFrame(this.gameLoop);
+            return;
+        }
+
+        // Update action text.
+        this.actionText.setAttr(
+            'text',
+            this.actionManager.getCurrentAction()
+        );
+
+        this.rafId = requestAnimationFrame(this.gameLoop);
+    };
+
+    public getPlayer() {
+        return this.player;
+    }
+
+    /**
+     * Starts the game loop.
+     */
+    public start(): void {
+        if (this.isDestroyed || this.rafId !== null) return;
+
+        this.lastTime = performance.now();
+        this.rafId = requestAnimationFrame(this.gameLoop);
+    }
+
+    /**
+     * Cleans up the game and its resources.
+     */
+    public destroy(): void {
+        if (this.isDestroyed) return;
+
+        this.isDestroyed = true;
+
+        if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+
+        window.removeEventListener(
+            'resize',
+            this.handleResize
+        );
+
+        this.input.destroy();
+        unloadLevel(this.gameLayer);
+        this.stage.destroy();
+    }
+
+    /**
+     * Reverts all slopes in the current level.
+     */
+    private resetSlopeArray(): void {
+        this.slopeArray.forEach(slope => {
+            slope.revert();
+        });
+    }
+
+    /**
+     * Checks whether the restart key is pressed.
+     */
+    private isRestart(): boolean {
+        return this.input.isKeyDown('KeyR');
+    }
+
+    /**
+     * Checks whether the cancel key is pressed.
+     */
+    private isCancel(): boolean {
+        return this.input.isKeyDown('Escape');
+    }
 }
