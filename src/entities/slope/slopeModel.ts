@@ -16,16 +16,16 @@ export default class SlopeModel {
     public static readonly SLOPE_STROKE_WIDTH: number = 15;
     public static readonly ENDPOINT_RADIUS: number = 12.5;
 
-    private static readonly ENDPOINT_FILL: string = "#FFFFFF";
-    private static readonly ENDPOINT_STROKE_COLOR: string = "#000000";
-    private static readonly ENDPOINT_STROKE_WIDTH: number = 5;
+    public slopeStrokeColor = "rgb(255, 117, 117)";
+
+    private static readonly ENDPOINT_FILL: string = "#666666";
+    private static readonly ENDPOINT_STROKE_COLOR: string = "#ffffff";
+    private static readonly ENDPOINT_STROKE_WIDTH: number = 3;
     private static readonly ENDPOINT_INDICATOR_RADIUS: number = 25;
 
     private static readonly HINT_STROKE_WIDTH: number = 10;
     private static readonly HINT_OPACITY: number = 0.1;
     private static readonly HINT_OPACITY_STRONG: number = 0.6;
-
-    public slopeStrokeColor = "#ff7575";
 
     /**
      * @param x - X position of one of the slope's endpoints, in pixels.

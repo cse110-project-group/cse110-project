@@ -7,7 +7,9 @@ import ActionManager from '../../systems/actionManager.ts';
 export enum ActionType {
     COS = "COS",
     SIN = "SIN",
-    TEST = "TEST"
+    ADD = "ADD",
+    MULT = "MULT",
+    NONE = "NONE"
 }
 
 /**
