@@ -131,8 +131,11 @@ describe("initTutorialScene", () => {
 		expect(content).toContain("Jump");
 		expect(content).toContain("Reach the right edge");
 		expect(content).toContain("COS");
-		expect(content).toContain("SIN");
-		expect(content).toContain("Spikes");
+        expect(content).toContain("SIN");
+        expect(content).toContain("ADD:");
+        expect(content).toContain("MULT:");
+        expect(content).toContain("two stabilized slopes");
+        expect(content).toContain("Spikes");
 	});
 
 	// Test 3: Back button.

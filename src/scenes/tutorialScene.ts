@@ -77,8 +77,9 @@ function addTutorialSection(
 			x: x + 24,
 			y: y + 54,
 			width: sectionWidth - 48,
-			fontSize: 20,
-			lineHeight: 1.3,
+			fontSize: contentFontSize,
+            lineHeight: contentLineHeight,
+
 			fill: "#493725",
 			listening: false,
 		})
@@ -237,7 +238,8 @@ export async function initTutorialScene(
 			stage,
 			destroy,
 		};
-	} catch (err) {
+	} 
+    catch (err) {
 		scene?.destroy();
 		console.error("Failed to build Tutorial screen:", err);
 		return undefined;
