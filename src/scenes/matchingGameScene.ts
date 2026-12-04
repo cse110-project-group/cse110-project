@@ -60,7 +60,7 @@ export function initMatchingMiniGame(
 	const cardStates = new Map<number, CardState>();
 
 	const { stage, layer, resize } = createStage();
-	const { setProgress, setStatus } = createHeader(layer, PAIR_COUNT);
+	const { setProgress, setStatus } = createHeader(layer);
 
 
 	const background = new Konva.Rect({
@@ -234,7 +234,6 @@ export function initMatchingMiniGame(
 
 	if (onCancel) {
 		createButton(layer, (WIDTH/2)-190 , BUTTON_Y, 'Exit', '#c53030', () => {
-			destroy();
 			if (hasCompleted) {
 				onComplete();
 			} else onCancel();
@@ -245,14 +244,25 @@ export function initMatchingMiniGame(
 	 * Tears down the scene: clears timers, removes the resize listener, resets
 	 * the cursor and destroys the stage. Safe to call more than once.
 	 */
+	// function destroy() {
+	// 	if (isDestroyed) return;
+	// 	isDestroyed = true;
+	// 	if (transitionTimer !== undefined) clearTimeout(transitionTimer);
+	// 	window.removeEventListener('resize', resize);
+	// 	document.body.style.cursor = 'default';
+	// 	stage.destroy();
+	// }
+
 	function destroy() {
-		if (isDestroyed) return;
-		isDestroyed = true;
-		if (transitionTimer !== undefined) clearTimeout(transitionTimer);
-		window.removeEventListener('resize', resize);
-		document.body.style.cursor = 'default';
-		stage.destroy();
-	}
+	console.log('destroy called, isDestroyed =', isDestroyed);
+	if (isDestroyed) return;
+	isDestroyed = true;
+	if (transitionTimer !== undefined) clearTimeout(transitionTimer);
+	window.removeEventListener('resize', resize);
+	document.body.style.cursor = 'default';
+	stage.destroy();
+	console.log('after stage.destroy, still registered:', Konva.stages.includes(stage));
+}
 
 	startRound();
 	resize();
@@ -299,7 +309,7 @@ function createStage() {
  * @returns `setProgress` to update the pairs-found counter and `setStatus` to
  * change the status line's text and color. Callers must redraw the layer afterward.
  */
-function createHeader(layer: Konva.Layer, totalPairs: number) {
+function createHeader(layer: Konva.Layer) {
 	layer.add(
 		new Konva.Rect({
 			x: 160, y: 25, width: WIDTH - 320, height: 180,

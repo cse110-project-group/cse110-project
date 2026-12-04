@@ -36,6 +36,22 @@ function isVisible(text: string) {
 	return node!.getParent()!.visible();
 }
 
+/** Text of the first Text node matching the predicate. */
+function findText(predicate: (t: string) => boolean) {
+	const node = currentStage()
+		.find('Text')
+		.find((n) => predicate((n as Konva.Text).text()));
+	return node ? (node as Konva.Text).text() : undefined;
+}
+
+/** Matches all four pairs of the current round. */
+function winRound() {
+	for (let i = 0; i < 4; i++) {
+		clickByText(`P${i}`);
+		clickByText(`A${i}`);
+	}
+}
+
 describe('initMatchingMiniGame', () => {
 	beforeEach(() => {
 		document.body.innerHTML = '<div id="container"></div>';
@@ -69,13 +85,26 @@ describe('initMatchingMiniGame', () => {
 		const onCancel = vi.fn();
 		initMatchingMiniGame(onComplete, onCancel);
 
-		for (let i = 0; i < 4; i++) {
-			clickByText(`P${i}`);
-			clickByText(`A${i}`);
-		}
+		winRound();
 		clickByText('Exit');
 
 		expect(onComplete).toHaveBeenCalledOnce();
 		expect(onCancel).not.toHaveBeenCalled();
 	});
+
+	it('Play Again deals a fresh round that is playable', () => {
+		initMatchingMiniGame(vi.fn(), vi.fn());
+		winRound();
+		expect(isVisible('Play Again')).toBe(true);
+
+		clickByText('Play Again');
+
+		expect(isVisible('Play Again')).toBe(false);
+		expect(findText((t) => t.startsWith('Pairs found'))).toBe('Pairs found: 0 / 4');
+
+		clickByText('P0');
+		clickByText('A0');
+		expect(findText((t) => t.startsWith('Pairs found'))).toBe('Pairs found: 1 / 4');
+	});
+
 });
