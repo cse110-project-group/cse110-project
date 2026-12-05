@@ -134,7 +134,7 @@ describe("Mini Games Selection Screen", () => {
     );
 
     const layer = screen.stage.getLayers()[0];
-    findButton(layer, "Matching").fire("click");
+    findButton(layer, "Comb. Lock").fire("click");
 
     expect(onSelectMiniGame).toHaveBeenCalledTimes(1);
     expect(onSelectMiniGame).toHaveBeenCalledWith(1);
@@ -149,7 +149,7 @@ describe("Mini Games Selection Screen", () => {
     );
 
     const layer = screen.stage.getLayers()[0];
-    findButton(layer, "Comb. Lock").fire("click");
+    findButton(layer, "Matching").fire("click");
 
     expect(onSelectMiniGame).toHaveBeenCalledTimes(1);
     expect(onSelectMiniGame).toHaveBeenCalledWith(2);

@@ -76,7 +76,7 @@ export default class PlayerController {
 
 	private static readonly COLLISION_OFFSET = 1e-6;
 
-	public static readonly PLAYER_BOX_LENIECY = 2;
+	public static readonly PLAYER_BOX_LENIENCY = 5;
 
 	public need_respawn: boolean = false;
 
@@ -131,10 +131,10 @@ export default class PlayerController {
 			if (node === sprite) continue;
 			if (node.hasName('spikes')){
 				let lenientBox = {
-					x: playerBox.x + PlayerController.PLAYER_BOX_LENIECY,
-					y: playerBox.y + PlayerController.PLAYER_BOX_LENIECY,
-					width: playerBox.width - PlayerController.PLAYER_BOX_LENIECY,
-					height: playerBox.height - PlayerController.PLAYER_BOX_LENIECY,
+					x: playerBox.x,
+					y: playerBox.y + PlayerController.PLAYER_BOX_LENIENCY,
+					width: playerBox.width,
+					height: playerBox.height,
 				}
 				let boundingBox = node.getClientRect({ relativeTo: parent });
 				boundingBox.x += Spikes.SPIKE_LENIENCY;

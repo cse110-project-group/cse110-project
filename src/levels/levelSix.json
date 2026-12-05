@@ -2,37 +2,47 @@
   "levelId": 6,
   "spawnPoint": { "x": 3, "y": 18 },
   "walls": [
+    { "upperLeft": { "x": 45, "y": 15 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 44, "y": 16 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 46, "y": 16 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 50, "y": 15 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 49, "y": 16 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 51, "y": 16 }, "width": 1, "height": 1 },
+
+    { "upperLeft": { "x": 45, "y": 19 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 46, "y": 20 }, "width": 4, "height": 1 },
+    { "upperLeft": { "x": 50, "y": 19 }, "width": 1, "height": 1 }
+
   ],
   "platforms": [
     { "upperLeft": { "x": 28, "y": 31 }, "width": 29, "height": 1 },
     { "upperLeft": { "x": 50, "y": 0 }, "width": 7, "height": 13 },
 
-    { "upperLeft": { "x": 32, "y": 11 }, "width": 2, "height": 5 },
-    { "upperLeft": { "x": 35, "y": 14 }, "width": 2, "height": 10 },
+    { "upperLeft": { "x": 35, "y": 11 }, "width": 2, "height": 13 },
 
-    { "upperLeft": { "x": 32, "y": 11 }, "width": 25, "height": 2 },
-    { "upperLeft": { "x": 32, "y": 14 }, "width": 5, "height": 2 },
+    { "upperLeft": { "x": 35, "y": 11 }, "width": 22, "height": 2 },
     { "upperLeft": { "x": 32, "y": 23 }, "width": 25, "height": 2 },
 
     { "upperLeft": { "x": 0, "y": 22 }, "width": 17, "height": 10 },
     { "upperLeft": { "x": 0, "y": 0 }, "width": 5, "height": 15 },
     
     { "upperLeft": { "x": 16, "y": 18 }, "width": 2, "height": 18 },
-    { "upperLeft": { "x": 20, "y": 10 }, "width": 2, "height": 10 },
+    { "upperLeft": { "x": 20, "y": 11 }, "width": 2, "height": 8 },
     { "upperLeft": { "x": 25, "y": 5 }, "width": 2, "height": 20 },
+    
     { "upperLeft": { "x": 16, "y": 18 }, "width": 6, "height": 2 },
-    { "upperLeft": { "x": 20, "y": 9 }, "width": 7, "height": 2 },
+    { "upperLeft": { "x": 20, "y": 10 }, "width": 7, "height": 2 },
     { "upperLeft": { "x": 25, "y": 5 }, "width": 18, "height": 2 },
-    { "upperLeft": { "x": 25, "y": 16 }, "width": 5, "height": 16 }
+    { "upperLeft": { "x": 25, "y": 17 }, "width": 5, "height": 15 }
   ],
   "slopes": [
     { "startPoint": { "x": 7, "y": 10 }, "xComponent": 8, "yComponent": 4},
-    { "startPoint": { "x": 23, "y": 14 }, "xComponent": 1, "yComponent": 0},
+    { "startPoint": { "x": 26, "y": 14 }, "xComponent": 1, "yComponent": 0},
     { "startPoint": { "x": 40, "y": 21 }, "xComponent": -1, "yComponent": 0},
     { "startPoint": { "x": 21, "y": 29 }, "xComponent": 1, "yComponent": 0}
   ],
   "spikes": [
-    { "upperLeft": { "x": 27, "y": 15 }, "width": 3, "height": 1 },
+    { "upperLeft": { "x": 30, "y": 16 }, "width": 3, "height": 1 },
     { "upperLeft": { "x": 32, "y": 22 }, "width": 3, "height": 1 },
     { "upperLeft": { "x": 30, "y": 30 }, "width": 4, "height": 1 }
   ],

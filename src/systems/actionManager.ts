@@ -567,14 +567,10 @@ export default class ActionManager {
     public clearCurrentSelections(){
         if(this.prevSlope != undefined){
             this.prevSlope.model.unglow();
-            if(this.prevEndpoint != undefined){
-                let indicators = this.prevSlope.model.getSprite().getChildren(function(node){
-                    return node.getClassName() === 'Group';
-                }) as kv.Group[];
-                indicators[this.prevEndpoint].getChildren(function(node){
-                    return node.getClassName() === 'Group';
-                }).forEach((c) => {c.setAttrs({"opacity": 0.0})});
-            }
+            let indicators = this.prevSlope.model.getSprite().getChildren(function(node){
+                return node.getClassName() === 'Group';
+            }) as kv.Group[];
+            indicators.forEach((g) => {this.setOpacityRecursive(g, 0.0)});
         } 
         
         this.prevPointer = false;
