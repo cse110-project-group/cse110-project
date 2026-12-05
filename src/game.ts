@@ -47,6 +47,8 @@ export default class Game {
 
     private onAllLevelsComplete?: () => void;
 
+	private tutorialText: string = "";
+
     private handleResize = () => {
         const width = window.innerWidth;
         const height = window.innerHeight;
