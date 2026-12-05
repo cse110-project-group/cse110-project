@@ -1,28 +1,24 @@
 {
   "levelId": 5,
-  "spawnPoint": { "x": 5, "y": 7 },
-  "walls": [
-    { "upperLeft": { "x": 13, "y": 12 }, "width": 1, "height": 11 },
-    { "upperLeft": { "x": 41, "y": 0 }, "width": 1, "height": 8 }
-  ],
+  "spawnPoint": { "x": 4, "y": 19 },
   "platforms": [
-    { "upperLeft": { "x": 4, "y": 9 }, "width": 3, "height": 2 },
-    { "upperLeft": { "x": 20, "y": 18 }, "width": 3, "height": 2 },
-    { "upperLeft": { "x": 29, "y": 17 }, "width": 4, "height": 1 },
-    { "upperLeft": { "x": 35, "y": 18 }, "width": 4, "height": 3 },
-    { "upperLeft": { "x": 40, "y": 14 }, "width": 3, "height": 1 },
-    { "upperLeft": { "x": 45, "y": 11 }, "width": 3, "height": 1 },
-    { "upperLeft": { "x": 54, "y": 20 }, "width": 2, "height": 1 }
+    { "upperLeft": { "x": 0, "y": 22 }, "width": 8, "height": 10 },
+    { "upperLeft": { "x": 55, "y": 0 }, "width": 2, "height": 23 },
+    { "upperLeft": { "x": 30, "y": 28 }, "width": 27, "height": 4 },
+    { "upperLeft": { "x": 34, "y": 21 }, "width": 7, "height": 2 },
+    { "upperLeft": { "x": 43, "y": 21 }, "width": 14, "height": 2 },
+    { "upperLeft": { "x": 25, "y": 15 }, "width": 10, "height": 17 }
+    
   ],
+  "walls": [],
   "slopes": [
-    { "startPoint": { "x": 8, "y": 20 }, "xComponent": 3, "yComponent": -3 },
-    { "startPoint": { "x": 18, "y": 13 }, "xComponent": 1, "yComponent": 5 },
-    { "startPoint": { "x": 25, "y": 19 }, "xComponent": 4, "yComponent": 1 },
-    { "startPoint": { "x": 49, "y": 14 }, "xComponent": 3, "yComponent": 5 }
+    { "startPoint": { "x": 10, "y": 19 }, "xComponent": 2, "yComponent": 0 },
+    { "startPoint": { "x": 15, "y": 22 }, "xComponent": 0, "yComponent": 8 },
+    { "startPoint": { "x": 1297.5, "y": 1 }, "xComponent": 0, "yComponent": 5 }
   ],
   "spikes": [
-    { "upperLeft": { "x": 17, "y": 14 }, "width": 1, "height": 1 },
-    { "upperLeft": { "x": 33, "y": 17 }, "width": 1, "height": 1 }
+    { "upperLeft": { "x": 43, "y": 20 }, "width": 12, "height": 1 },
+    { "upperLeft": { "x": 35, "y": 20 }, "width": 6, "height": 1 }
   ],
-  "actions": ["SIN", "COS"]
+  "actions": ["ADD"]
 }

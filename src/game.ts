@@ -47,6 +47,8 @@ export default class Game {
 
     private onAllLevelsComplete?: () => void;
 
+	private tutorialText: string = "";
+
     private handleResize = () => {
         const width = window.innerWidth;
         const height = window.innerHeight;
@@ -143,6 +145,17 @@ export default class Game {
 				stroke: "rgba(255, 255, 255, 0.05)",
 				strokeWidth: 2
 			}));
+			if(gridX % 10 == 0){
+				gridLayer.add(new kv.Text({
+					x: xCoord,
+					y: 0,
+					text: gridX.toString(),
+					fill: "rgba(255, 255, 255, 0.2)",
+					font: "Arial",
+					fontSize: 20,
+					fontStyle: 'bold'
+				}));
+			}
 		}
 	
 		for(let gridY = 0; gridY < Math.floor(window.innerHeight / Game.GRID_UNIT); ++gridY){
@@ -152,6 +165,17 @@ export default class Game {
 				stroke: "rgba(255, 255, 255, 0.05)",
 				strokeWidth: 2
 			}));
+			if(gridY % 10 == 0 && gridY != 0){
+				gridLayer.add(new kv.Text({
+					x: 0,
+					y: yCoord,
+					text: gridY.toString(),
+					fill: "rgba(255, 255, 255, 0.2)",
+					font: "Arial",
+					fontSize: 20,
+					fontStyle: 'bold'
+				}));
+			}
 		}
 
 		this.stage.add(gridLayer);
@@ -184,7 +208,7 @@ export default class Game {
 
         this.actionText = new kv.Text({
           x: this.player.getSprite().x() - 100,
-          y: this.player.getSprite().y() - 80,
+          y: this.player.getSprite().y() - 90,
           width: 200,
           text: this.actionManager.getCurrentAction(),
           fontSize: 30,
@@ -248,7 +272,7 @@ export default class Game {
 
                 this.actionText.setAttrs({
 					x: this.player.getSprite().x() - 100,
-					y: this.player.getSprite().y() - 80,
+					y: this.player.getSprite().y() - 90,
 					"text": this.actionManager.getCurrentAction(),
 					"opacity": 1.0
 				});
@@ -306,11 +330,12 @@ export default class Game {
 
         // Restart controls.
         if (
-            this.isRestart() &&
+            (this.isRestart() || this.player.controller.need_respawn) &&
             !this.player.justRespawned()
         ) {
             this.player.respawn();
             this.player.setRespawned(true);
+			this.player.controller.need_respawn = false;
 
             this.actionManager.clearUpdates();
             this.actionManager.clearCurrentSelections();
@@ -371,7 +396,7 @@ export default class Game {
 
         this.actionText.setAttrs({
           x: this.player.getSprite().x() - 100,
-          y: this.player.getSprite().y() - 80,
+          y: this.player.getSprite().y() - 90,
           "text": this.actionManager.getCurrentAction(),
           "opacity": 1.0
         });
@@ -442,6 +467,6 @@ export default class Game {
      * Checks whether the cancel key is pressed.
      */
     private isCancel(): boolean {
-        return this.input.isKeyDown('Escape');
+        return this.input.isKeyDown('KeyX');
     }
 }

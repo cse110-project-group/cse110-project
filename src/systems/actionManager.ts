@@ -193,7 +193,6 @@ export default class ActionManager {
 
                 let minDist, minPoint;
                 [minDist, minPoint] = this.getClosestEndpoint(position, endpointCoords);
-                console.log(minDist, minPoint);
 
                 let indicators = slope.model.getSprite().getChildren(function(node){
                     return node.getClassName() === 'Group';
@@ -449,7 +448,6 @@ export default class ActionManager {
                                        width: 0, 
                                        height: 0}};
                 this.updateList.push({first: first, second: second});
-                console.log(first, second);
                 break;
             case ActionType.MULT:
                 var slope1 = selectedSlopes[0];
@@ -481,7 +479,6 @@ export default class ActionManager {
                                        width: 0, 
                                        height: 0}};
                 this.updateList.push({first: first, second: second});
-                console.log(first, second);
                 break;
             case ActionType.NONE:
                 break;
@@ -570,14 +567,10 @@ export default class ActionManager {
     public clearCurrentSelections(){
         if(this.prevSlope != undefined){
             this.prevSlope.model.unglow();
-            if(this.prevEndpoint != undefined){
-                let indicators = this.prevSlope.model.getSprite().getChildren(function(node){
-                    return node.getClassName() === 'Group';
-                }) as kv.Group[];
-                indicators[this.prevEndpoint].getChildren(function(node){
-                    return node.getClassName() === 'Group';
-                }).forEach((c) => {c.setAttrs({"opacity": 0.0})});
-            }
+            let indicators = this.prevSlope.model.getSprite().getChildren(function(node){
+                return node.getClassName() === 'Group';
+            }) as kv.Group[];
+            indicators.forEach((g) => {this.setOpacityRecursive(g, 0.0)});
         } 
         
         this.prevPointer = false;

@@ -1,26 +1,46 @@
 {
   "levelId": 3,
-  "spawnPoint": { "x": 3, "y": 18 },
+  "spawnPoint": { "x": 20, "y": 4 },
   "walls": [
-    { "upperLeft": { "x": 23, "y": 7 }, "width": 1, "height": 16 }
+    
   ],
   "platforms": [
-    { "upperLeft": { "x": 1, "y": 20 }, "width": 6, "height": 3 },
-    { "upperLeft": { "x": 18, "y": 7 }, "width": 6, "height": 1 },
-    {"upperLeft": {"x": 28, "y": 11}, "width":4, "height":1},
-    { "upperLeft": { "x": 52, "y": 21 }, "width": 12, "height": 2 }
+    { "upperLeft": { "x": 25, "y": 0 }, "width": 32, "height": 8 },
+    { "upperLeft": { "x": 0, "y": 0 }, "width": 12, "height": 21 },
+    { "upperLeft": { "x": 0, "y": 20 }, "width": 13, "height": 25 },
+    { "upperLeft": { "x": 16, "y": 6 }, "width": 41, "height": 10 },
+    { "upperLeft": { "x": 15, "y": 6 }, "width": 42, "height": 2 },
+    { "upperLeft": { "x": 0, "y": 24 }, "width": 57, "height": 8 }
   ],
   "slopes": [
-    { "startPoint": { "x": 10, "y": 6 }, "xComponent": 2, "yComponent": 5 },
-    { "startPoint": { "x": 13, "y": 17 }, "xComponent": 2, "yComponent": 5 },
-    { "startPoint": { "x": 5, "y": 10 }, "xComponent": 2, "yComponent": 5 },
-    { "startPoint": { "x": 35, "y": 13 }, "xComponent": 6, "yComponent": 2 },
-    { "startPoint": { "x": 44, "y": 13 }, "xComponent": 6, "yComponent": 5 }
-
+    { "startPoint": { "x": 444.5, "y": 4 }, "xComponent": -2, "yComponent": 8 },
+    { "startPoint": { "x": 34, "y": 18 }, "xComponent": 7, "yComponent": 4 },
+    { "startPoint": { "x": 50, "y": 18 }, "xComponent": -3, "yComponent": 4 }
   ],
   "spikes": [
-    { "upperLeft": { "x": 27, "y": 10 }, "width": 1, "height": 1 },
-    { "upperLeft": { "x": 47, "y": 14 }, "width": 1, "height": 1 }
+    { "upperLeft": { "x": 12, "y": 10 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 11 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 12 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 13 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 14 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 15 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 16 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 17 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 18 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 12, "y": 19 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 13, "y": 19 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 13, "y": 20 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 13, "y": 21 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 13, "y": 22 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 13, "y": 23 }, "width": 1, "height": 1 },
+
+    { "upperLeft": { "x": 24, "y": 23 }, "width": 5, "height": 1 },
+
+    { "upperLeft": { "x": 48, "y": 23 }, "width": 1, "height": 1 },
+    { "upperLeft": { "x": 46, "y": 16 }, "width": 5, "height": 1 },
+
+    { "upperLeft": { "x": 35, "y": 23 }, "width": 5, "height": 1 },
+    { "upperLeft": { "x": 35, "y": 16 }, "width": 5, "height": 1 }
   ],
-  "actions": ["SIN", "COS"]
+  "actions": ["COS", "SIN"]
 }

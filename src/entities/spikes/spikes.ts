@@ -18,6 +18,8 @@ export default class Spikes {
     //controller: SpikesController;
     AABB: BoundingBox;
 
+    public static readonly SPIKE_LENIENCY: number = 3;
+
     /**
      * @param x - X position of the spikes' upper left corner, in pixels.
      * @param y - Y position of the spikes' upper left corner, in pixels.

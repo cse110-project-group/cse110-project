@@ -13,7 +13,7 @@ export default class SlopeModel {
     /** Konva shape representing the sprite. */
     private sprite: kv.Group;
 
-    public static readonly SLOPE_STROKE_WIDTH: number = 15;
+    public static readonly SLOPE_STROKE_WIDTH: number = 16;
     public static readonly ENDPOINT_RADIUS: number = 12.5;
 
     public slopeStrokeColor = "rgb(255, 117, 117)";

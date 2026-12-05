@@ -307,9 +307,9 @@ async function showMiniGameScreen() {
         },
         (gameId) => {
           if (gameId === 1) {
-            void showMatchingMiniGame();
-          } else if (gameId === 2) {
             void showLockMiniGame();
+          } else if (gameId === 2) {
+            void showMatchingMiniGame();
           } else {
             console.log(
               `Mini Game ${gameId} selected`

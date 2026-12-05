@@ -4,6 +4,7 @@ import type kv from 'konva';
 import { BoundingBox, resolveHorizontalMovement, resolveVerticalMovement, checkAABBCollision } from '../../systems/collision.ts';
 import { GRAVITY, applyGravity } from '../../systems/physics.ts';
 import Slope from '../slope/slope.ts';
+import Spikes from '../spikes/spikes.ts';
 
 /**
  * Moves the player in response to keyboard input.
@@ -75,6 +76,10 @@ export default class PlayerController {
 
 	private static readonly COLLISION_OFFSET = 1e-6;
 
+	public static readonly PLAYER_BOX_LENIENCY = 5;
+
+	public need_respawn: boolean = false;
+
 	/**
 	 * @param input - Shared input manager to poll key frame.
 	 * @param model - The player model whose sprite this controller moves.
@@ -115,23 +120,34 @@ export default class PlayerController {
 			sprite.scaleX(1);
 		}
 
-		for (const node of obstacles) {
-			if (node === sprite) continue;
-			if (node.hasName('spikes')){
-				let boundingBox = node.getClientRect({ relativeTo: parent });
-				if(checkAABBCollision(this.model.getBoundingBox(), boundingBox)){
-					this.respawn();
-					return;
-				}
-			}
-		}
-
 		let boundingBoxes = this.getObstacleBoxes(obstacles);
 		boundingBoxes = boundingBoxes.concat(this.getSlopeBoxes(slopes));
 
 		let playerBox: BoundingBox = sprite.getClientRect({
 				relativeTo: parent
 		});
+
+		for (const node of obstacles) {
+			if (node === sprite) continue;
+			if (node.hasName('spikes')){
+				let lenientBox = {
+					x: playerBox.x,
+					y: playerBox.y + PlayerController.PLAYER_BOX_LENIENCY,
+					width: playerBox.width,
+					height: playerBox.height,
+				}
+				let boundingBox = node.getClientRect({ relativeTo: parent });
+				boundingBox.x += Spikes.SPIKE_LENIENCY;
+				boundingBox.y += Spikes.SPIKE_LENIENCY;
+				boundingBox.width -= Spikes.SPIKE_LENIENCY;
+				boundingBox.height -= Spikes.SPIKE_LENIENCY;
+				if(checkAABBCollision(lenientBox, boundingBox)){
+					this.need_respawn = true;
+					return;
+				}
+			}
+		}
+
 
 		if(dx !== 0) {
 			const safeTopLeftX = resolveHorizontalMovement(
