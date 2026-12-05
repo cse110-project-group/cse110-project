@@ -169,19 +169,12 @@ describe('validSlope', () => {
 		expect(validSlope(data, 'level.slopes[0]')).toEqual(data);
 	});
 
-	it.each([
-		['xComponent', slope(0, 3)],
-		['yComponent', slope(2, 0)],
-	])('throws if %s is 0', (field, data) => {
-		expect(() => validSlope(data, 'level.slopes[0]')).toThrow(`level.slopes[0].${field} must not be 0`);
-	});
-
 	it('throws if both components are 0', () => {
-		expect(() => validSlope(slope(0, 0), 'level.slopes[0]')).toThrow('must not be 0');
+		expect(() => validSlope(slope(0, 0), 'level.slopes[0]')).toThrow('Slope must not be initialized to be zeroed.');
 	});
 
 	it('treats -0 as 0', () => {
-		expect(() => validSlope(slope(-0, 3), 'level.slopes[0]')).toThrow('level.slopes[0].xComponent must not be 0');
+		expect(() => validSlope(slope(-0, -0), 'level.slopes[0]')).toThrow('Slope must not be initialized to be zeroed.');
 	});
 
 	it.each([

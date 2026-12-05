@@ -160,7 +160,7 @@ describe('PlayerController', () => {
 	});
 
 	it('reaches about JUMP_HEIGHT at the peak of a held jump', () => {
-		const floor = floorAt(100);
+		const floor = floorAt(106);
 		controller.update(0.01, [floor]);
 		press('Space');
 		// Hold past the peak (~0.39s), then release so it doesn't bounce again.
@@ -172,7 +172,7 @@ describe('PlayerController', () => {
 	});
 
 	it('jumps lower when jump is released early', () => {
-		const floor = floorAt(100);
+		const floor = floorAt(106);
 		controller.update(0.01, [floor]);
 		press('Space');
 		step(5, [floor]);
@@ -184,7 +184,7 @@ describe('PlayerController', () => {
 	});
 
 	it('does not cut a jump released after the peak', () => {
-		const floor = floorAt(100);
+		const floor = floorAt(106);
 		controller.update(0.01, [floor]);
 		press('Space');
 		const minY = step(50, [floor]);
@@ -200,7 +200,7 @@ describe('PlayerController', () => {
 		/** Walks right off a ledge under the player; stops on the first airborne frame. */
 		function walkOffLedge() {
 			const ledge = new kv.Rect({
-				x: 50, y: 100, width: 100, height: 50, name: 'solid'
+				x: 50, y: 106, width: 100, height: 50, name: 'solid'
 			});
 			controller.update(0.01, [ledge]);
 			press('KeyD');
@@ -228,7 +228,7 @@ describe('PlayerController', () => {
 		});
 
 		it('does not allow a second jump within COYOTE_TIME of takeoff', () => {
-			const floor = floorAt(100);
+			const floor = floorAt(106);
 			controller.update(0.01, [floor]);
 			press('Space');
 			step(2, [floor]);
@@ -249,7 +249,7 @@ describe('PlayerController', () => {
 		const restY = 90;
 
 		it('jumps on landing when pressed shortly before', () => {
-			const floor = floorAt(140);
+			const floor = floorAt(146);
 			step(15, [floor]); // t = 0.15s, 0.05s before landing
 			press('Space');
 			controller.update(0.01, [floor]);
@@ -260,7 +260,7 @@ describe('PlayerController', () => {
 		});
 
 		it('does not jump on landing when pressed too early', () => {
-			const floor = floorAt(140);
+			const floor = floorAt(146);
 			press('Space');
 			controller.update(0.01, [floor]);
 			release('Space');
@@ -277,7 +277,7 @@ describe('PlayerController', () => {
 	});
 
 	it('stops rising when hitting a ceiling', () => {
-		const floor = floorAt(100);
+		const floor = floorAt(106);
 		// Ceiling 20px above the player's head (top of the sprite is at 0).
 		const ceiling = new kv.Rect({
 			x: -5000, y: -40, width: 10000, height: 20, name: 'solid'
@@ -294,7 +294,7 @@ describe('PlayerController', () => {
 
 	it('falls after walking off a ledge', () => {
 		const ledge = new kv.Rect({
-			x: 50, y: 100, width: 100, height: 50, name: 'solid'
+			x: 50, y: 106, width: 100, height: 50, name: 'solid'
 		});
 		controller.update(0.1, [ledge]);
 		expect(model.getSprite().y()).toBeCloseTo(50);
