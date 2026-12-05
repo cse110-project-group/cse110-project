@@ -280,7 +280,7 @@ describe('PlayerController', () => {
 		const floor = floorAt(106);
 		// Ceiling 20px above the player's head (top of the sprite is at 0).
 		const ceiling = new kv.Rect({
-			x: -5000, y: -40, width: 10000, height: 20, name: 'solid'
+			x: -5000, y: -40, width: 10000, height: 14, name: 'solid'
 		});
 		controller.update(0.01, [floor, ceiling]);
 		press('Space');
