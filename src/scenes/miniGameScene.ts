@@ -93,8 +93,8 @@ export async function initMiniGameScene(
 
  // Create the two Mini Game buttons.
  const miniGames = [
-   { id: 1, label: "Matching" },
-   { id: 2, label: "Comb. Lock" },
+   { id: 1, label: "Comb. Lock" },
+   { id: 2, label: "Matching" },
  ];
 
 

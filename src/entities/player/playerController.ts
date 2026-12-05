@@ -78,6 +78,8 @@ export default class PlayerController {
 
 	public static readonly PLAYER_BOX_LENIECY = 2;
 
+	public need_respawn: boolean = false;
+
 	/**
 	 * @param input - Shared input manager to poll key frame.
 	 * @param model - The player model whose sprite this controller moves.
@@ -140,7 +142,7 @@ export default class PlayerController {
 				boundingBox.width -= Spikes.SPIKE_LENIENCY;
 				boundingBox.height -= Spikes.SPIKE_LENIENCY;
 				if(checkAABBCollision(lenientBox, boundingBox)){
-					this.respawn();
+					this.need_respawn = true;
 					return;
 				}
 			}

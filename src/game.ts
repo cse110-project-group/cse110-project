@@ -330,11 +330,12 @@ export default class Game {
 
         // Restart controls.
         if (
-            this.isRestart() &&
+            (this.isRestart() || this.player.controller.need_respawn) &&
             !this.player.justRespawned()
         ) {
             this.player.respawn();
             this.player.setRespawned(true);
+			this.player.controller.need_respawn = false;
 
             this.actionManager.clearUpdates();
             this.actionManager.clearCurrentSelections();
